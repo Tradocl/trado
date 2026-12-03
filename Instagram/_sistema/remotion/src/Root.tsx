@@ -5,6 +5,7 @@ import { FPS, FUENTE, H, W } from "./marca";
 import * as DesdeDondeQuieras from "./reels/DesdeDondeQuieras";
 import * as EnPersona from "./reels/EnPersona";
 import * as EtmDia1 from "./reels/EtmDia1";
+import * as Detective1 from "./reels/Detective1";
 
 loadFont({ family: FUENTE, url: staticFile("fuentes/PlusJakartaSans.ttf"), weight: "200 800" });
 
@@ -17,5 +18,7 @@ export const Root: React.FC = () => (
       durationInFrames={EnPersona.DURACION} fps={FPS} width={W} height={H} />
     <Composition id="EtmDia1" component={EtmDia1.EtmDia1} defaultProps={{ musica: true }}
       durationInFrames={EtmDia1.DURACION} fps={FPS} width={W} height={H} />
+    <Composition id="Detective1" component={Detective1.Detective1} defaultProps={{ musica: true }}
+      durationInFrames={Detective1.DURACION} fps={FPS} width={W} height={H} />
   </>
 );
