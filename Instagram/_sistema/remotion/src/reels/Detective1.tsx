@@ -130,14 +130,14 @@ const Revision: React.FC<{ p: Pub; n: number; marcas: { zona: keyof typeof ZONAS
       <Cabecera texto={`🔍 PUBLICACIÓN ${n} DE 3`} />
       <div style={{ position: "absolute", left: 80, top: 310, width: 920, height: 1160, transform: `translateY(${(1 - k) * 700}px) scale(${escala})`, transformOrigin: "top center" }}>
         <Tarjeta p={p} />
-        {marcas.map((m, i) => <Circulo key={i} zona={m.zona} en={m.en} color={sello.color === C.verde ? C.verde : C.naranjo} />)}
+        {marcas.map((m, i) => <Circulo key={i} zona={m.zona} en={m.en} color={sello.color} />)}
       </div>
       <Sello {...sello} />
       {marcas.map((m, i) => <Pista key={i} en={m.en} hasta={marcas[i + 1]?.en ?? (remate ? remate.en : dur)} texto={m.texto} icono={m.icono} />)}
       {remate && <Pista en={remate.en} hasta={dur} texto={remate.texto} icono="🤔" />}
       <Sfx nombre="whoosh_sube" en={0} vol={0.6} />
       {marcas.map((m, i) => <Sfx key={i} nombre="pop" en={m.en} vol={0.7} />)}
-      <Sfx nombre={sello.color === C.verde ? "brillo" : "golpe"} en={sello.en} vol={0.8} />
+      <Sfx nombre={sello.color === C.naranjo ? "golpe" : "pregunta"} en={sello.en} vol={0.8} />
       <Destello en={sello.en} fuerza={0.25} />
     </AbsoluteFill>
   );
@@ -185,7 +185,7 @@ const P_PLAY: Pub = {
   emoji: "🎮", fondo: "linear-gradient(160deg, #DCEBFF, #A9C6F5)",
   precio: "$420.000", titulo: "PlayStation 5 con 2 controles", lugar: "Ñuñoa",
   vendedor: "Camila R.", inicial: "C", desde: "Se unió en 2019", valoraciones: "★ 4,9 (37)",
-  descripcion: "Casi no la uso. Te la muestro funcionando antes de que pagues.",
+  descripcion: "Casi no la uso, está impecable. Me transfieres y te la envío.",
 };
 
 const Truco: React.FC = () => {
@@ -289,11 +289,11 @@ export const Detective1: React.FC<{ musica?: boolean }> = ({ musica = true }) =>
         <Revision p={P_PLAY} n={3} dur={P3}
           marcas={[
             { zona: "precio", en: s(1.2), texto: "Precio normal", icono: "✅" },
-            { zona: "vendedor", en: s(2.8), texto: "Años en la app y buenas valoraciones", icono: "✅" },
-            { zona: "descripcion", en: s(4.4), texto: "Te la muestra funcionando antes de pagar", icono: "✅" },
+            { zona: "vendedor", en: s(2.8), texto: "Buenas valoraciones… pero no sabes quién está detrás", icono: "⚠️" },
+            { zona: "descripcion", en: s(4.4), texto: "Igual le transfieres a alguien que no conoces", icono: "⚠️" },
           ]}
-          sello={{ en: s(6), texto: "✅ SE VE BIEN", color: C.verde }}
-          remate={{ en: s(7.2), texto: "…pero igual no la conoces" }} />
+          sello={{ en: s(6), texto: "⚠️ PARECE REAL", color: "#F59E0B" }}
+          remate={{ en: s(7.2), texto: "…pero las valoraciones no te devuelven la plata" }} />
       </Sequence>
       <Sequence from={at(TRUCO)} durationInFrames={TRUCO}><Truco /></Sequence>
       <Sequence from={at(CIERRE)} durationInFrames={CIERRE}><Cierre /></Sequence>
