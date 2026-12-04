@@ -8,7 +8,7 @@ import { Destello, Sfx } from "../piezas/efectos";
 // Se marcan las red flags, se da el veredicto y se cierra con el truco: proponer pagar con Trado.
 // 100 % animado, sin grabación. Música y efectos propios (npm run sfx).
 
-const HOOK = s(3.6), P1 = s(10.5), P2 = s(9.5), P3 = s(9), TRUCO = s(10.5), CIERRE = s(5.5);
+const HOOK = s(2.5), P1 = s(6.6), P2 = s(6), P3 = s(6.6), TRUCO = s(7.2), CIERRE = s(3.8);
 export const DURACION = HOOK + P1 + P2 + P3 + TRUCO + CIERRE;
 
 // ---------- piezas ----------
@@ -152,19 +152,19 @@ const Hook: React.FC = () => {
     <AbsoluteFill style={{ background: DEGRADADO, fontFamily: FUENTE, color: C.blanco }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", gap: 30, justifyContent: "center", transform: `translateX(${interpolate(f, [0, HOOK], [260, -260])}px)` }}>
         {miniaturas.map((e, i) => (
-          <div key={i} style={{ width: 230, height: 230, borderRadius: 34, background: C.blanco, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 130, boxShadow: "0 20px 50px rgba(0,0,0,0.3)", transform: `scale(${rebote(f, i * 2)})` }}>{e}</div>
+          <div key={i} style={{ width: 230, height: 230, borderRadius: 34, background: C.blanco, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 130, boxShadow: "0 20px 50px rgba(0,0,0,0.3)", transform: `scale(${rebote(f, i)})` }}>{e}</div>
         ))}
       </div>
       <div style={{ position: "absolute", left: 60, right: 60, top: 640, textAlign: "center" }}>
-        <div style={{ fontSize: 46, fontWeight: 800, letterSpacing: "0.1em", opacity: suave(f, 4) }}>🔍 DETECTIVE DE MARKETPLACE</div>
-        <div style={{ fontSize: 112, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 40, whiteSpace: "nowrap", transform: `scale(${rebote(f, 10)})` }}>3 publicaciones.</div>
-        <div style={{ fontSize: 112, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 20, color: "#FCD34D", whiteSpace: "nowrap", transform: `scale(${rebote(f, 26)})` }}>2 son estafa.</div>
-        <div style={{ fontSize: 76, fontWeight: 800, marginTop: 60, opacity: suave(f, 50) }}>¿Cuáles? 👀</div>
+        <div style={{ fontSize: 46, fontWeight: 800, letterSpacing: "0.1em", opacity: suave(f, 2) }}>🔍 DETECTIVE DE MARKETPLACE</div>
+        <div style={{ fontSize: 112, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 40, whiteSpace: "nowrap", transform: `scale(${rebote(f, 6)})` }}>3 publicaciones.</div>
+        <div style={{ fontSize: 112, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 20, color: "#FCD34D", whiteSpace: "nowrap", transform: `scale(${rebote(f, 16)})` }}>2 son estafa.</div>
+        <div style={{ fontSize: 76, fontWeight: 800, marginTop: 60, opacity: suave(f, 30, 8) }}>¿Cuáles? 👀</div>
       </div>
       <Sfx nombre="whoosh_sube" en={0} vol={0.7} />
-      <Sfx nombre="golpe" en={10} vol={0.6} />
-      <Sfx nombre="golpe" en={26} vol={0.7} />
-      <Sfx nombre="pregunta" en={50} vol={0.7} />
+      <Sfx nombre="golpe" en={6} vol={0.6} />
+      <Sfx nombre="golpe" en={16} vol={0.7} />
+      <Sfx nombre="pregunta" en={30} vol={0.7} />
     </AbsoluteFill>
   );
 };
@@ -210,26 +210,26 @@ const Truco: React.FC = () => {
     <AbsoluteFill style={{ background: OSCURO, fontFamily: FUENTE, color: C.blanco }}>
       <div style={{ position: "absolute", left: 60, right: 60, top: 260, textAlign: "center" }}>
         <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: "0.1em", color: "#FCD34D", transform: `scale(${rebote(f, 0)})` }}>EL TRUCO</div>
-        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.03em", marginTop: 18, opacity: suave(f, 8) }}>Proponle pagar con<br />la plata retenida 🔒</div>
+        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.03em", marginTop: 18, opacity: suave(f, 4) }}>Proponle pagar con<br />la plata retenida 🔒</div>
       </div>
-      <Panel x={50} nombre="Camila R. · Play" ok en={s(4.2)}>
-        <Bur en={s(1)} mio texto="¿La pagamos por Trado?" />
-        <Bur en={s(2.4)} texto="¡Dale! Mándame la sala 👍" />
+      <Panel x={50} nombre="Camila R. · Play" ok en={s(2.3)}>
+        <Bur en={s(0.5)} mio texto="¿La pagamos por Trado?" />
+        <Bur en={s(1.3)} texto="¡Dale! Mándame la sala 👍" />
       </Panel>
-      <Panel x={560} nombre="Celulares Import · iPhone" ok={false} en={s(6.4)}>
-        <Bur en={s(3.2)} mio texto="¿Lo pagamos por Trado?" />
-        <Bur en={s(4.8)} texto="No, solo transferencia 🙅" />
-        <Bur en={s(5.8)} gris texto="Visto ✓✓" />
+      <Panel x={560} nombre="Celulares Import · iPhone" ok={false} en={s(3.9)}>
+        <Bur en={s(2)} mio texto="¿Lo pagamos por Trado?" />
+        <Bur en={s(2.9)} texto="No, solo transferencia 🙅" />
+        <Bur en={s(3.5)} gris texto="Visto ✓✓" />
       </Panel>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1310, textAlign: "center", fontSize: 54, fontWeight: 800, lineHeight: 1.2, opacity: suave(f, s(7.4)), transform: `translateY(${(1 - suave(f, s(7.4))) * 40}px)` }}>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1310, textAlign: "center", fontSize: 54, fontWeight: 800, lineHeight: 1.2, opacity: suave(f, s(4.5)), transform: `translateY(${(1 - suave(f, s(4.5))) * 40}px)` }}>
         El que vende de verdad acepta.<br /><span style={{ color: "#FCD34D" }}>El estafador inventa una excusa.</span>
       </div>
       <Sfx nombre="whoosh_sube" en={0} vol={0.6} />
-      <Sfx nombre="msg_enviado" en={s(1)} /><Sfx nombre="msg_recibido" en={s(2.4)} />
-      <Sfx nombre="brillo" en={s(4.2)} vol={0.7} />
-      <Sfx nombre="msg_enviado" en={s(3.2)} /><Sfx nombre="msg_recibido" en={s(4.8)} />
-      <Sfx nombre="golpe" en={s(6.4)} vol={0.7} />
-      <Sfx nombre="pop_grave" en={s(7.4)} vol={0.6} />
+      <Sfx nombre="msg_enviado" en={s(0.5)} /><Sfx nombre="msg_recibido" en={s(1.3)} />
+      <Sfx nombre="brillo" en={s(2.3)} vol={0.7} />
+      <Sfx nombre="msg_enviado" en={s(2)} /><Sfx nombre="msg_recibido" en={s(2.9)} />
+      <Sfx nombre="golpe" en={s(3.9)} vol={0.7} />
+      <Sfx nombre="pop_grave" en={s(4.5)} vol={0.6} />
     </AbsoluteFill>
   );
 };
@@ -239,11 +239,11 @@ const Cierre: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: DEGRADADO, fontFamily: FUENTE, color: C.blanco, alignItems: "center" }}>
       <img src={staticFile("logos/trado blanco.svg")} style={{ position: "absolute", top: 470, height: 200, transform: `scale(${rebote(f, 0)})` }} />
-      <div style={{ position: "absolute", top: 740, left: 80, right: 80, textAlign: "center", fontSize: 64, fontWeight: 800, lineHeight: 1.15, opacity: suave(f, 8) }}>
+      <div style={{ position: "absolute", top: 740, left: 80, right: 80, textAlign: "center", fontSize: 64, fontWeight: 800, lineHeight: 1.15, opacity: suave(f, 5) }}>
         La plata queda retenida<br />hasta que recibes lo tuyo.
       </div>
-      <div style={{ position: "absolute", top: 980, fontSize: 48, fontWeight: 800, color: C.azul, background: C.blanco, borderRadius: 999, padding: "16px 46px", transform: `scale(${rebote(f, 16)})` }}>trado.cl</div>
-      <div style={{ position: "absolute", top: 1200, left: 80, right: 80, textAlign: "center", fontSize: 52, fontWeight: 800, opacity: suave(f, 30) }}>
+      <div style={{ position: "absolute", top: 980, fontSize: 48, fontWeight: 800, color: C.azul, background: C.blanco, borderRadius: 999, padding: "16px 46px", transform: `scale(${rebote(f, 10)})` }}>trado.cl</div>
+      <div style={{ position: "absolute", top: 1200, left: 80, right: 80, textAlign: "center", fontSize: 52, fontWeight: 800, opacity: suave(f, 18) }}>
         ¿Qué otra red flag conoces?<br />Coméntala 👇
       </div>
       <Sfx nombre="campanas" en={0} vol={0.6} />
@@ -270,30 +270,30 @@ export const Detective1: React.FC<{ musica?: boolean }> = ({ musica = true }) =>
       <Sequence from={at(P1)} durationInFrames={P1}>
         <Revision p={P_IPHONE} n={1} dur={P1}
           marcas={[
-            { zona: "precio", en: s(1.2), texto: "Precio de ganga: menos de la mitad de lo que cuesta" },
-            { zona: "vendedor", en: s(3.4), texto: "Perfil de este mes y sin valoraciones" },
-            { zona: "descripcion", en: s(5.6), texto: "«Solo transferencia» y «varios interesados»" },
+            { zona: "precio", en: s(0.6), texto: "Precio de ganga: menos de la mitad de lo que cuesta" },
+            { zona: "vendedor", en: s(1.8), texto: "Perfil de este mes y sin valoraciones" },
+            { zona: "descripcion", en: s(3), texto: "«Solo transferencia» y «varios interesados»" },
           ]}
-          sello={{ en: s(8), texto: "🚩 ESTAFA", color: C.naranjo }} />
+          sello={{ en: s(4.3), texto: "🚩 ESTAFA", color: C.naranjo }} />
       </Sequence>
       <Sequence from={at(P2)} durationInFrames={P2}>
         <Revision p={P_ZAPAS} n={2} dur={P2}
           marcas={[
-            { zona: "foto", en: s(1.2), texto: "La foto tiene la marca de agua de otra tienda" },
-            { zona: "precio", en: s(3.3), texto: "A menos de un tercio de lo que cuestan" },
-            { zona: "vendedor", en: s(5.2), texto: "La cuenta tiene 3 días" },
+            { zona: "foto", en: s(0.6), texto: "La foto tiene la marca de agua de otra tienda" },
+            { zona: "precio", en: s(1.7), texto: "A menos de un tercio de lo que cuestan" },
+            { zona: "vendedor", en: s(2.8), texto: "La cuenta tiene 3 días" },
           ]}
-          sello={{ en: s(7.2), texto: "🚩 ESTAFA", color: C.naranjo }} />
+          sello={{ en: s(3.9), texto: "🚩 ESTAFA", color: C.naranjo }} />
       </Sequence>
       <Sequence from={at(P3)} durationInFrames={P3}>
         <Revision p={P_PLAY} n={3} dur={P3}
           marcas={[
-            { zona: "precio", en: s(1.2), texto: "Precio normal", icono: "✅" },
-            { zona: "vendedor", en: s(2.8), texto: "Buenas valoraciones… pero no sabes quién está detrás", icono: "⚠️" },
-            { zona: "descripcion", en: s(4.4), texto: "Igual le transfieres a alguien que no conoces", icono: "⚠️" },
+            { zona: "precio", en: s(0.6), texto: "Precio normal", icono: "✅" },
+            { zona: "vendedor", en: s(1.5), texto: "Buenas valoraciones… pero no sabes quién está detrás", icono: "⚠️" },
+            { zona: "descripcion", en: s(2.7), texto: "Igual le transfieres a alguien que no conoces", icono: "⚠️" },
           ]}
-          sello={{ en: s(6), texto: "⚠️ PARECE REAL", color: "#F59E0B" }}
-          remate={{ en: s(7.2), texto: "…pero las valoraciones no te devuelven la plata" }} />
+          sello={{ en: s(3.9), texto: "⚠️ PARECE REAL", color: "#F59E0B" }}
+          remate={{ en: s(4.8), texto: "…pero las valoraciones no te devuelven la plata" }} />
       </Sequence>
       <Sequence from={at(TRUCO)} durationInFrames={TRUCO}><Truco /></Sequence>
       <Sequence from={at(CIERRE)} durationInFrames={CIERRE}><Cierre /></Sequence>
