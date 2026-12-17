@@ -21,11 +21,11 @@ export const Root: React.FC = () => (
       durationInFrames={EtmDia1.DURACION} fps={FPS} width={W} height={H} />
     <Composition id="Detective1" component={Detective1.Detective1} defaultProps={{ musica: true }}
       durationInFrames={Detective1.DURACION} fps={FPS} width={W} height={H} />
-    <Composition id="NavidadRegalo" component={Navidad.NavidadRegalo} defaultProps={{ musica: true }}
-      durationInFrames={Navidad.DURACION_REGALO} fps={FPS} width={W} height={H} />
-    <Composition id="NavidadEmprende" component={Navidad.NavidadEmprende} defaultProps={{ musica: true }}
-      durationInFrames={Navidad.DURACION_EMPRENDE} fps={FPS} width={W} height={H} />
-    <Composition id="NavidadSenales" component={Navidad.NavidadSenales} defaultProps={{ musica: true }}
-      durationInFrames={Navidad.DURACION_SENALES} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadInstagram" component={Navidad.NavidadInstagram} defaultProps={{ musica: true }}
+      durationInFrames={Navidad.DURACION_INSTAGRAM} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadSegundaMano" component={Navidad.NavidadSegundaMano} defaultProps={{ musica: true }}
+      durationInFrames={Navidad.DURACION_SEGUNDAMANO} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadVendedores" component={Navidad.NavidadVendedores} defaultProps={{ musica: true }}
+      durationInFrames={Navidad.DURACION_VENDEDORES} fps={FPS} width={W} height={H} />
   </>
 );

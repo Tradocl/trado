@@ -1,57 +1,58 @@
 # Anuncios de Navidad 2026
 
-Tres reels de unos 21 s (1080 × 1920, con música propia), uno por público. Se arman con
-Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadRegalo`,
-`NavidadEmprende` y `NavidadSenales`); la música sale de `scripts/recursos/navidad.py`.
+Tres reels de ~21 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
+Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadInstagram`,
+`NavidadSegundaMano` y `NavidadVendedores`); la música sale de `scripts/recursos/navidad.py`.
 
-Botón del anuncio en los tres: **Registrarte** → https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026
+Botón del anuncio en los tres: **Registrarte** →
+https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026&utm_content=<nombre-del-video>
 
-Ubicación: siempre **Chile completo, Santiago incluido**.
+Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de audiencia original»
+(sin Advantage+ audiencia) para que se respeten los intereses.
 
 ---
 
-## 1 · NavidadRegalo.mp4 — "El regalo que nunca llegó"
+## 1 · NavidadInstagram.mp4 — el que compra regalos en tiendas de Instagram
 
-**Para:** el que compra regalos por redes. 18–40 años. Intereses: compras en línea, Instagram Shopping, regalos, moda, tecnología.
+**Público:** 18–40 años. Intereses: compras en línea, Instagram Shopping, regalos, moda, accesorios, belleza.
 
 **Texto principal**
-> ¿Compraste el regalo por Instagram y faltan días para el 24? 🎁
-> Con Trado pagas, pero la plata no le llega al vendedor hasta que tú recibes el regalo. Si no llega, lo reportas y la plata no se mueve.
+> ¿Ya tienes los regalos de Navidad? 🎁
+> Si los compras en una tienda de Instagram que no conoces, paga con Trado: la plata queda retenida y se libera cuando te llega el regalo. Si no llega, la plata no se mueve.
 > Regístrate gratis en trado.cl 🎄
 
-**Título:** Compra regalos por redes sin miedo
+**Título:** Compra tus regalos tranquilo
 
 ---
 
-## 2 · NavidadEmprende.mp4 — "¿Te pago cuando lo retire?"
+## 2 · NavidadSegundaMano.mp4 — el que regala algo usado de Marketplace
 
-**Para:** emprendedores que venden por encargo (tortas, pan de pascua, cajas navideñas, artesanía). 22–50 años. Intereses: emprendimiento, pequeñas empresas, repostería, Instagram Shopping.
-
-**Texto principal**
-> "¿Te pago cuando lo retire?" 🙏 Y el 23 nadie llega.
-> Con Trado tu cliente paga al encargar: ves «Pago retenido» antes de comprar los ingredientes, y la plata te llega cuando entregas.
-> Regístrate gratis en trado.cl. Tu primera sala va sin comisión 🎄
-
-**Título:** Que tus encargos de Navidad se paguen
-
----
-
-## 3 · NavidadSenales.mp4 — "3 señales antes de comprar regalos por redes"
-
-**Para:** público amplio que compra en Marketplace e Instagram. 18–45 años. Intereses: Facebook Marketplace, compras en línea, ofertas y descuentos.
+**Público:** 18–45 años. Intereses: Facebook Marketplace, productos de segunda mano, videojuegos, PlayStation, iPhone, tecnología.
 
 **Texto principal**
-> 3 señales de estafa antes de comprar regalos por redes 🚩
-> 1. Precio de ganga · 2. Apuro para que transfieras hoy · 3. Perfil nuevo y sin reseñas.
-> El truco: proponle pagar con Trado. El que vende de verdad acepta.
+> ¿Le vas a regalar una consola o un celular usado? 🎮
+> Por Marketplace sale mucho más barato, pero no conoces al vendedor. Con Trado lo revisas antes de que se libere la plata: en persona lo pruebas ahí mismo; por envío, al recibirlo.
 > Regístrate gratis en trado.cl 🎁
 
-**Título:** ¿Vas a comprar regalos por redes?
+**Título:** Regala usado, sin miedo
 
 ---
 
-### Lo que no se dice (igual que en la serie segmentada)
+## 3 · NavidadVendedores.mp4 — el que vende por Instagram
+
+**Público:** 22–50 años. Intereses: emprendimiento, pequeñas empresas, comercio electrónico, Instagram Shopping, repostería, artesanía.
+
+**Texto principal**
+> "¿Y cómo sé que no eres estafa?" 🤔 Esta semana todos compran regalos, y muchos no te compran porque no te conocen.
+> Mándales tu link de Trado: el cliente paga antes, tú ves «Pago retenido» y despachas tranquilo.
+> Regístrate gratis en trado.cl. Tu primera sala va sin comisión 🎄
+
+**Título:** Vende más esta Navidad
+
+---
+
+### Lo que no se dice
 
 - Nada de "100 % seguro", "cero estafas" ni "garantizado".
-- Ninguna cifra de comisión, salvo "tu primera sala va sin comisión" (que es real: `PRIMERA_SALA_GRATIS_HASTA` en `src/lib/utils.ts`).
-- Las tiendas y clientes del video son inventados.
+- Ninguna cifra de comisión, salvo "tu primera sala va sin comisión" (real: `PRIMERA_SALA_GRATIS_HASTA` en `src/lib/utils.ts`).
+- Tiendas, clientes y precios del video son inventados. Los precios de la consola ($600.000 en tienda, $350.000 usada) son de ejemplo.

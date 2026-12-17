@@ -1,327 +1,496 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, random, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { C, FUENTE, rebote, s, suave } from "../marca";
-import { Destello, Sfx } from "../piezas/efectos";
+import { Confeti, Destello, Rayos, Sfx } from "../piezas/efectos";
 
-// Tres reels navideños para anuncios (Meta), 100 % animados y con música propia
-// (scripts/recursos/navidad.py). Gancho en el primer segundo, ~20 s, todo dentro de la zona segura.
-//   NavidadRegalo:      compras un regalo por redes, transfieres y nunca llega antes del 24
-//   NavidadEmprende:    vendes por encargo y te dicen "te pago cuando lo retire"
-//   NavidadSenales:     3 señales antes de comprar regalos por redes
-// Lo que se dice de Trado sale de cómo funciona hoy; la primera sala sin comisión hasta $250.000
-// es PRIMERA_SALA_GRATIS_HASTA en src/lib/utils.ts de la app.
+// Anuncios de Navidad (Meta), uno por público, ~21 s, 100 % animados y con música propia
+// (scripts/recursos/navidad.py):
+//   NavidadInstagram    el que compra regalos en tiendas de Instagram
+//   NavidadSegundaMano  el que regala algo usado comprado por Marketplace
+//   NavidadVendedores   el que vende por Instagram y pierde ventas por desconfianza
+// Todo lo que se dice de Trado sale de cómo funciona hoy. "Tu primera sala sin comisión" es
+// PRIMERA_SALA_GRATIS_HASTA en src/lib/utils.ts. Tiendas, clientes y precios son inventados.
 
-const NOCHE = "linear-gradient(180deg, #0F1424 0%, #1B2366 55%, #3B2AA8 100%)";
 const DORADO = "#FCD34D";
-const ROJO_NAVIDAD = "#E5484D";
+const ROJO = "#E5484D";
+const FONDO = "radial-gradient(120% 75% at 50% 0%, #4B35D6 0%, #1E2470 48%, #0F1424 100%)";
+const MARCA = "linear-gradient(135deg, #2230C2 0%, #4B35D6 55%, #7C3AED 100%)";
+const COMPAS = s(0.5); // un tiempo a 120 BPM, igual que la música
 
-// ---------- piezas comunes ----------
+// ---------- ambiente ----------
 
-const Nieve: React.FC<{ cuantos?: number }> = ({ cuantos = 70 }) => {
+const Bokeh: React.FC = () => {
   const f = useCurrentFrame();
+  const colores = [DORADO, ROJO, "#A78BFA", "#FFFFFF", "#7C9CFF"];
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {Array.from({ length: cuantos }, (_, i) => {
-        const x = random(`x${i}`) * 1080, v = 1.2 + random(`v${i}`) * 2.6, t = 6 + random(`t${i}`) * 14;
-        const y = ((f * v + random(`y${i}`) * 2100) % 2100) - 100;
-        const vaiven = Math.sin((f + i * 13) / 26) * 18;
-        return <div key={i} style={{ position: "absolute", left: x + vaiven, top: y, width: t, height: t, borderRadius: "50%", background: "rgba(255,255,255,0.85)", filter: t > 14 ? "blur(1.5px)" : undefined }} />;
+      {Array.from({ length: 16 }, (_, i) => {
+        const r = (k: string) => random(`b${i}${k}`);
+        const d = 90 + r("d") * 200;
+        const x = r("x") * 1080 + Math.sin((f + i * 40) / 70) * 40;
+        const y = r("y") * 1920 + Math.cos((f + i * 30) / 90) * 50;
+        const brillo = 0.18 + 0.12 * Math.sin((f + i * 17) / 20);
+        return <div key={i} style={{ position: "absolute", left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: "50%", background: colores[i % colores.length], opacity: brillo, filter: "blur(28px)" }} />;
       })}
     </AbsoluteFill>
   );
 };
 
-/** Guirnalda de luces arriba (dentro de la zona segura) */
-const Luces: React.FC = () => {
+const Nieve: React.FC<{ cuantos?: number }> = ({ cuantos = 55 }) => {
   const f = useCurrentFrame();
-  const colores = [DORADO, ROJO_NAVIDAD, "#7C9CFF", "#FFFFFF"];
   return (
-    <svg width={1080} height={120} style={{ position: "absolute", left: 0, top: 230 }}>
-      <path d="M0 30 Q 270 110 540 40 T 1080 40" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={4} />
-      {Array.from({ length: 14 }, (_, i) => {
-        const x = 40 + i * 76, y = 30 + 50 * Math.sin((i / 13) * Math.PI * 2 + 0.6) * 0.6 + 26;
-        const on = (Math.floor(f / 8) + i) % 3 !== 0;
-        return <circle key={i} cx={x} cy={y} r={13} fill={colores[i % 4]} opacity={on ? 1 : 0.3} style={{ filter: on ? `drop-shadow(0 0 10px ${colores[i % 4]})` : undefined }} />;
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: cuantos }, (_, i) => {
+        const x = random(`x${i}`) * 1080, v = 1.4 + random(`v${i}`) * 2.8, t = 6 + random(`t${i}`) * 12;
+        const y = ((f * v + random(`y${i}`) * 2100) % 2100) - 100;
+        return <div key={i} style={{ position: "absolute", left: x + Math.sin((f + i * 13) / 26) * 18, top: y, width: t, height: t, borderRadius: "50%", background: "rgba(255,255,255,0.85)" }} />;
       })}
-    </svg>
+    </AbsoluteFill>
   );
 };
 
-const Texto: React.FC<{ en: number; y: number; size?: number; color?: string; children: React.ReactNode; fondo?: string; hasta?: number }> = ({ en, y, size = 92, color = C.blanco, children, fondo, hasta }) => {
+const Escena: React.FC<{ children: React.ReactNode; fondo?: string; nieve?: boolean }> = ({ children, fondo = FONDO, nieve = true }) => (
+  <AbsoluteFill style={{ background: fondo, fontFamily: FUENTE, color: C.blanco, overflow: "hidden" }}>
+    <Bokeh />
+    {nieve && <Nieve />}
+    {children}
+  </AbsoluteFill>
+);
+
+// ---------- texto ----------
+
+type Pal = { t: string; color?: string; size?: number; br?: boolean };
+/** Palabras que golpean una por una, al ritmo */
+const Golpe: React.FC<{ palabras: Pal[]; en: number; y: number; cada?: number; size?: number }> = ({ palabras, en, y, cada = 6, size = 110 }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: "absolute", left: 50, right: 50, top: y, textAlign: "center", lineHeight: 1.02 }}>
+      {palabras.map((p, i) => {
+        const t = en + i * cada;
+        if (f < t) return p.br ? <br key={i} /> : null;
+        const k = rebote(f, t);
+        return (
+          <React.Fragment key={i}>
+            <span style={{ display: "inline-block", fontWeight: 800, letterSpacing: "-0.04em", fontSize: p.size ?? size, color: p.color ?? C.blanco, margin: "0 0.12em",
+              transform: `scale(${1 + 1.1 * (1 - k)}) rotate(${(1 - k) * (i % 2 ? 8 : -8)}deg)`, opacity: Math.min(1, k * 2), textShadow: "0 10px 34px rgba(0,0,0,0.45)" }}>{p.t}</span>
+            {p.br && <br />}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+const Linea: React.FC<{ en: number; y: number; size?: number; color?: string; children: React.ReactNode; hasta?: number; fondo?: string; colorTexto?: string }> = ({ en, y, size = 58, color = C.blanco, children, hasta, fondo, colorTexto }) => {
   const f = useCurrentFrame();
   if (f < en || (hasta !== undefined && f >= hasta)) return null;
   const k = rebote(f, en);
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: y, display: "flex", justifyContent: "center" }}>
-      <div style={{ fontFamily: FUENTE, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: "-0.03em", color, textAlign: "center",
-        background: fondo, padding: fondo ? "16px 34px" : 0, borderRadius: 34, boxShadow: fondo ? "0 20px 50px rgba(0,0,0,0.35)" : undefined,
-        textShadow: fondo ? undefined : "0 8px 30px rgba(0,0,0,0.4)", transform: `scale(${1 + 0.6 * (1 - k)})`, opacity: Math.min(1, k * 2) }}>
-        {children}
+      <div style={{ fontWeight: 800, fontSize: size, lineHeight: 1.15, textAlign: "center", color: colorTexto ?? color, background: fondo, padding: fondo ? "16px 34px" : 0, borderRadius: 30,
+        boxShadow: fondo ? "0 18px 40px rgba(0,0,0,0.35)" : undefined, textShadow: fondo ? undefined : "0 8px 26px rgba(0,0,0,0.45)",
+        transform: `translateY(${(1 - k) * 50}px)`, opacity: Math.min(1, k * 2) }}>{children}</div>
+    </div>
+  );
+};
+
+// ---------- objetos ----------
+
+/** Regalo dibujado: cae con rebote y, si `abre` está, se le salta la tapa */
+const Regalo: React.FC<{ x: number; y: number; size?: number; color?: string; cinta?: string; cae?: number; abre?: number; etiqueta?: boolean }> = ({ x, y, size = 260, color = ROJO, cinta = DORADO, cae = 0, abre, etiqueta }) => {
+  const f = useCurrentFrame();
+  if (f < cae) return null;
+  const k = rebote(f, cae);
+  const caida = (1 - k) * -900;
+  const a = abre === undefined ? 0 : interpolate(f, [abre, abre + 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 });
+  return (
+    <svg width={size} height={size} viewBox="0 0 200 200" style={{ position: "absolute", left: x - size / 2, top: y - size / 2 + caida, overflow: "visible", filter: "drop-shadow(0 26px 30px rgba(0,0,0,0.45))" }}>
+      <rect x="22" y="86" width="156" height="104" rx="10" fill={color} />
+      <rect x="22" y="86" width="156" height="104" rx="10" fill="url(#brillo)" opacity="0.25" />
+      <rect x="92" y="86" width="16" height="104" fill={cinta} />
+      <g transform={`translate(${a * 40} ${-a * 140}) rotate(${a * 28} 100 70)`}>
+        <rect x="12" y="56" width="176" height="36" rx="8" fill={color} stroke="rgba(0,0,0,0.12)" strokeWidth="2" />
+        <rect x="92" y="56" width="16" height="36" fill={cinta} />
+        <ellipse cx="78" cy="48" rx="26" ry="16" fill={cinta} transform="rotate(-22 78 48)" />
+        <ellipse cx="122" cy="48" rx="26" ry="16" fill={cinta} transform="rotate(22 122 48)" />
+        <circle cx="100" cy="54" r="11" fill={cinta} />
+      </g>
+      {etiqueta && (
+        <g transform="translate(138 118) rotate(-12)">
+          <rect x="0" y="0" width="78" height="34" rx="8" fill="#FFFFFF" />
+          <text x="39" y="24" textAnchor="middle" fontFamily={FUENTE} fontWeight="800" fontSize="20" fill={C.azul}>trado</text>
+        </g>
+      )}
+      <defs><linearGradient id="brillo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient></defs>
+    </svg>
+  );
+};
+
+/** Candado dorado de "protegido" */
+const Candado: React.FC<{ x: number; y: number; en: number; size?: number }> = ({ x, y, en, size = 150 }) => {
+  const f = useCurrentFrame();
+  if (f < en) return null;
+  const k = rebote(f, en);
+  return (
+    <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: "50%", background: DORADO, display: "flex", alignItems: "center", justifyContent: "center",
+      fontSize: size * 0.55, boxShadow: `0 0 0 ${10 + 8 * Math.sin(f / 5)}px rgba(252,211,77,0.3), 0 20px 40px rgba(0,0,0,0.35)`, transform: `scale(${k}) rotate(${(1 - k) * -40}deg)` }}>🔒</div>
+  );
+};
+
+/** Celular con una tienda de Instagram genérica (no copia la interfaz de la app) */
+const PRODUCTOS = [
+  { e: "👜", p: "$34.990", fondo: "#FFE1E1" }, { e: "⌚", p: "$49.990", fondo: "#E3E8FF" }, { e: "🎧", p: "$29.990", fondo: "#E8F4FF" },
+  { e: "👟", p: "$39.990", fondo: "#FFEBD9" }, { e: "🧸", p: "$15.990", fondo: "#FFF4D6" }, { e: "💍", p: "$24.990", fondo: "#F1E6FF" },
+  { e: "🕶️", p: "$19.990", fondo: "#E6F0F2" }, { e: "🎮", p: "$59.990", fondo: "#E3E8FF" }, { e: "🧴", p: "$22.990", fondo: "#FFE9F2" },
+];
+const Telefono: React.FC<{ y: number; corazon: number }> = ({ y, corazon }) => {
+  const f = useCurrentFrame();
+  const k = rebote(f, 0);
+  const scroll = interpolate(f, [8, s(2.6)], [0, 330], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 });
+  const kc = f >= corazon ? rebote(f, corazon) : 0;
+  return (
+    <div style={{ position: "absolute", left: 250, top: y, width: 580, height: 1000, borderRadius: 76, background: "#0B0E1A", padding: 18, boxShadow: "0 40px 90px rgba(0,0,0,0.55)",
+      transform: `translateY(${(1 - k) * 900}px) rotate(${(1 - k) * 8 - 2}deg)` }}>
+      <div style={{ width: "100%", height: "100%", borderRadius: 60, background: C.blanco, overflow: "hidden", position: "relative", color: C.tinta }}>
+        <div style={{ padding: "54px 30px 18px", display: "flex", alignItems: "center", gap: 18, borderBottom: "2px solid #EEF0F6" }}>
+          <div style={{ width: 92, height: 92, borderRadius: "50%", background: `conic-gradient(${DORADO}, ${ROJO}, #7C3AED, ${DORADO})`, padding: 5 }}>
+            <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#FFF4E0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 46 }}>🎁</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 32, fontWeight: 800 }}>regalitos.store</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: "#6E7487" }}>Envíos a todo Chile 🚚</div>
+          </div>
+        </div>
+        <div style={{ transform: `translateY(${-scroll}px)`, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, padding: 6 }}>
+          {[...PRODUCTOS, ...PRODUCTOS].map((pr, i) => (
+            <div key={i} style={{ aspectRatio: "1", background: pr.fondo, borderRadius: 14, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 92 }}>
+              {pr.e}
+              <span style={{ position: "absolute", left: 8, bottom: 8, fontSize: 20, fontWeight: 800, background: C.blanco, borderRadius: 999, padding: "3px 10px" }}>{pr.p}</span>
+              {i === 10 && kc > 0 && <span style={{ position: "absolute", fontSize: 120, transform: `scale(${kc * (1 + 0.3 * Math.max(0, 1 - (f - corazon) / 10))})`, opacity: Math.max(0, 1 - (f - corazon - 14) / 12) }}>❤️</span>}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
 
-const Burbuja: React.FC<{ en: number; mio?: boolean; children: React.ReactNode; gris?: boolean }> = ({ en, mio, children, gris }) => {
+/** Sacudón + interferencia roja/celeste para el momento de la estafa */
+const Interferencia: React.FC<{ en: number; dur?: number; children: React.ReactNode }> = ({ en, dur = 14, children }) => {
   const f = useCurrentFrame();
-  if (f < en) return null;
-  const k = rebote(f, en);
+  const on = f >= en && f < en + dur;
+  const fz = on ? (1 - (f - en) / dur) : 0;
+  const dx = fz * 24 * Math.sin(f * 3.1), dy = fz * 14 * Math.cos(f * 2.3);
   return (
-    <div style={{ alignSelf: mio ? "flex-end" : "flex-start", maxWidth: "82%", fontFamily: FUENTE, fontSize: 46, fontWeight: 700, lineHeight: 1.22, padding: "22px 30px",
-      borderRadius: mio ? "32px 32px 10px 32px" : "32px 32px 32px 10px", background: gris ? "transparent" : mio ? "#DCF8C6" : C.blanco,
-      color: gris ? "rgba(255,255,255,0.75)" : C.tinta, boxShadow: gris ? undefined : "0 12px 30px rgba(0,0,0,0.25)",
-      transform: `scale(${k})`, transformOrigin: mio ? "right bottom" : "left bottom" }}>
+    <AbsoluteFill style={{ transform: `translate(${dx}px, ${dy}px)` }}>
+      {on && <AbsoluteFill style={{ transform: `translate(${fz * 16}px, 0)`, opacity: 0.55, mixBlendMode: "screen", filter: "hue-rotate(-60deg) saturate(3)" }}>{children}</AbsoluteFill>}
       {children}
+      {on && <AbsoluteFill style={{ background: `repeating-linear-gradient(0deg, rgba(229,72,77,${0.18 * fz}) 0 6px, transparent 6px 14px)` }} />}
+    </AbsoluteFill>
+  );
+};
+
+/** Lista de beneficios con check dorado, uno tras otro */
+const Beneficios: React.FC<{ y: number; items: string[]; en: number; cada?: number }> = ({ y, items, en, cada = s(0.75) }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: "absolute", left: 80, right: 80, top: y, display: "flex", flexDirection: "column", gap: 22 }}>
+      {items.map((it, i) => {
+        const t = en + i * cada;
+        if (f < t) return null;
+        const k = rebote(f, t);
+        return (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 22, background: "rgba(255,255,255,0.96)", color: C.tinta, borderRadius: 30, padding: "22px 28px",
+            boxShadow: "0 16px 40px rgba(0,0,0,0.3)", transform: `translateX(${(1 - k) * 700}px)`, fontSize: 44, fontWeight: 800, lineHeight: 1.15 }}>
+            <span style={{ width: 62, height: 62, flex: "none", borderRadius: "50%", background: DORADO, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, color: C.tinta }}>✓</span>
+            {it}
+          </div>
+        );
+      })}
     </div>
   );
 };
 
-const Chat: React.FC<{ nombre: string; y?: number; children: React.ReactNode }> = ({ nombre, y = 420, children }) => (
-  <div style={{ position: "absolute", left: 60, right: 60, top: y, display: "flex", flexDirection: "column", gap: 20 }}>
-    <div style={{ alignSelf: "center", fontFamily: FUENTE, fontSize: 34, fontWeight: 800, color: "rgba(255,255,255,0.8)", background: "rgba(255,255,255,0.12)", borderRadius: 999, padding: "8px 26px" }}>{nombre}</div>
-    {children}
-  </div>
-);
-
-type Estado = "creada" | "retenido" | "liberado" | "reportado";
+type Estado = "creada" | "retenido" | "liberado";
 const ESTADO: Record<Estado, { texto: string; fondo: string; color: string }> = {
   creada: { texto: "Esperando el pago", fondo: "#EEF0F7", color: "#5B6075" },
   retenido: { texto: "🔒 Pago retenido", fondo: C.azul, color: C.blanco },
   liberado: { texto: "✓ Pago liberado", fondo: C.violeta, color: C.blanco },
-  reportado: { texto: "⚠ Reportado · la plata no se mueve", fondo: C.naranjo, color: C.tinta },
 };
-/** Sala de Trado (tarjeta genérica de la app) con un estado que cambia en el tiempo */
-const Sala: React.FC<{ y: number; titulo: string; monto: string; estados: [number, Estado][]; en?: number }> = ({ y, titulo, monto, estados, en = 0 }) => {
+const Sala: React.FC<{ y: number; titulo: string; monto: string; estados: [number, Estado][]; en?: number; x?: number; ancho?: number }> = ({ y, titulo, monto, estados, en = 0, x = 150, ancho = 780 }) => {
   const f = useCurrentFrame();
   if (f < en) return null;
   let e: Estado = estados[0][1], desde = estados[0][0];
   for (const [t, est] of estados) if (f >= t) { e = est; desde = t; }
   const k = rebote(f, en), pulso = rebote(f, desde);
   return (
-    <div style={{ position: "absolute", left: 150, right: 150, top: y, background: C.blanco, borderRadius: 44, overflow: "hidden", fontFamily: FUENTE, boxShadow: "0 30px 80px rgba(0,0,0,0.45)", transform: `scale(${k})` }}>
-      <div style={{ background: "linear-gradient(135deg, #2230C2, #4B35D6 55%, #7C3AED)", padding: "22px 34px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <img src={staticFile("logos/trado blanco.svg")} style={{ height: 44 }} />
-        <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: "0.12em", color: "rgba(255,255,255,0.85)" }}>SALA PROTEGIDA</span>
+    <div style={{ position: "absolute", left: x, width: ancho, top: y, background: C.blanco, borderRadius: 40, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)", transform: `scale(${k})` }}>
+      <div style={{ background: MARCA, padding: "18px 30px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <img src={staticFile("logos/trado blanco.svg")} style={{ height: 40 }} />
+        <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: "0.12em", color: "rgba(255,255,255,0.85)" }}>SALA PROTEGIDA</span>
       </div>
-      <div style={{ padding: "26px 34px 34px" }}>
-        <div style={{ fontSize: 36, fontWeight: 700, color: "#5B6075" }}>{titulo}</div>
-        <div style={{ fontSize: 76, fontWeight: 800, color: C.tinta, letterSpacing: "-0.03em" }}>{monto}</div>
-        <div style={{ marginTop: 16, borderRadius: 22, padding: "16px 20px", textAlign: "center", fontSize: 38, fontWeight: 800, background: ESTADO[e].fondo, color: ESTADO[e].color, transform: `scale(${0.85 + 0.15 * pulso})` }}>{ESTADO[e].texto}</div>
+      <div style={{ padding: "20px 30px 28px", color: C.tinta }}>
+        <div style={{ fontSize: 32, fontWeight: 700, color: "#5B6075" }}>{titulo}</div>
+        <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: "-0.03em" }}>{monto}</div>
+        <div style={{ marginTop: 12, borderRadius: 20, padding: "14px 18px", textAlign: "center", fontSize: 36, fontWeight: 800, background: ESTADO[e].fondo, color: ESTADO[e].color, transform: `scale(${0.85 + 0.15 * pulso})` }}>{ESTADO[e].texto}</div>
       </div>
     </div>
   );
 };
 
-/** Calendario de diciembre que avanza día a día */
-const Calendario: React.FC<{ y: number; dias: [number, number][]; triste?: number }> = ({ y, dias, triste }) => {
-  const f = useCurrentFrame();
-  let d = dias[0][1], desde = dias[0][0];
-  for (const [t, dia] of dias) if (f >= t) { d = dia; desde = t; }
-  const giro = interpolate(f, [desde, desde + 6], [90, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return (
-    <div style={{ position: "absolute", left: 340, width: 400, top: y, borderRadius: 40, overflow: "hidden", background: C.blanco, fontFamily: FUENTE, boxShadow: "0 30px 70px rgba(0,0,0,0.45)" }}>
-      <div style={{ background: ROJO_NAVIDAD, color: C.blanco, textAlign: "center", fontSize: 44, fontWeight: 800, padding: "14px 0", letterSpacing: "0.1em" }}>DICIEMBRE</div>
-      <div style={{ textAlign: "center", fontSize: 200, fontWeight: 800, color: C.tinta, lineHeight: 1.1, transform: `rotateX(${giro}deg)` }}>{d}</div>
-      {triste !== undefined && f >= triste && <div style={{ position: "absolute", right: 20, bottom: 14, fontSize: 80, transform: `scale(${rebote(f, triste)})` }}>😢</div>}
-    </div>
-  );
-};
-
-/** Cierre de los tres: logo, frase y "Regístrate gratis" */
+/** Cierre: regalo con la etiqueta de trado, botón que late y brillo que lo cruza */
 const Cierre: React.FC<{ frase: React.ReactNode }> = ({ frase }) => {
   const f = useCurrentFrame();
+  const late = 1 + 0.045 * Math.sin(f / 4);
+  const brillo = interpolate(f % 40, [0, 40], [-120, 220]);
   return (
-    <AbsoluteFill style={{ background: "linear-gradient(135deg, #2230C2 0%, #4B35D6 55%, #7C3AED 100%)", fontFamily: FUENTE, color: C.blanco }}>
-      <Nieve cuantos={45} />
-      <Luces />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 470, display: "flex", justifyContent: "center" }}>
-        <img src={staticFile("logos/trado blanco.svg")} style={{ height: 190, transform: `scale(${rebote(f, 0)})` }} />
+    <Escena fondo={MARCA}>
+      <Rayos en={0} x={540} y={560} r={560} />
+      <Regalo x={540} y={560} size={330} cae={0} color={ROJO} etiqueta />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center" }}>
+        <img src={staticFile("logos/trado blanco.svg")} style={{ height: 120, transform: `scale(${rebote(f, 6)})` }} />
       </div>
-      <div style={{ position: "absolute", left: 70, right: 70, top: 720, textAlign: "center", fontSize: 66, fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.02em", opacity: suave(f, 6) }}>{frase}</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1010, display: "flex", justifyContent: "center" }}>
-        <div style={{ background: C.blanco, color: C.azul, fontSize: 52, fontWeight: 800, borderRadius: 999, padding: "22px 54px", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", transform: `scale(${rebote(f, 14)})` }}>Regístrate gratis en trado.cl</div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 920, textAlign: "center", fontSize: 70, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.03em", opacity: suave(f, 10), textShadow: "0 8px 26px rgba(0,0,0,0.35)" }}>{frase}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1160, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "relative", overflow: "hidden", background: DORADO, color: C.tinta, fontSize: 58, fontWeight: 800, borderRadius: 999, padding: "24px 62px",
+          boxShadow: "0 20px 50px rgba(0,0,0,0.35)", transform: `scale(${rebote(f, 16) * late})` }}>
+          Regístrate gratis 👉
+          <div style={{ position: "absolute", top: 0, bottom: 0, left: `${brillo}%`, width: "30%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)", transform: "skewX(-20deg)" }} />
+        </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1170, textAlign: "center", fontSize: 40, fontWeight: 700, color: "rgba(255,255,255,0.9)", opacity: suave(f, 26) }}>🎁 Tu primera sala va sin comisión</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1320, textAlign: "center", fontSize: 40, fontWeight: 700, opacity: suave(f, 26) }}>trado.cl · 🎁 tu primera sala sin comisión</div>
+      <Confeti en={4} x={540} y={560} n={90} semilla="cierre" />
       <Sfx nombre="campanas" en={0} vol={0.7} />
-      <Sfx nombre="brillo" en={14} vol={0.5} />
-    </AbsoluteFill>
+      <Sfx nombre="pop_agudo" en={6} vol={0.6} />
+      <Sfx nombre="brillo" en={16} vol={0.6} />
+    </Escena>
   );
 };
 
-const Musica: React.FC = () => <Audio src={staticFile("sfx/musica_navidad.wav")} volume={0.32} />;
+const Musica: React.FC = () => <Audio src={staticFile("sfx/musica_navidad.wav")} volume={0.36} />;
 
-// ---------- Reel 1: el regalo que nunca llegó ----------
-
-const R1 = { gancho: s(3.2), chat: s(7.6), trado: s(7), cierre: s(3.8) };
-export const DURACION_REGALO = R1.gancho + R1.chat + R1.trado + R1.cierre;
-
-export const NavidadRegalo: React.FC<{ musica?: boolean }> = ({ musica = true }) => {
-  const a = R1.gancho, b = a + R1.chat, c = b + R1.trado;
+/** Encadena escenas [duración, contenido] */
+const Cadena: React.FC<{ escenas: [number, React.ReactNode][] }> = ({ escenas }) => {
+  let t = 0;
   return (
-    <AbsoluteFill style={{ background: NOCHE }}>
-      {musica && <Musica />}
-      <Sequence durationInFrames={a}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve /><Luces />
-          <Texto en={0} y={520} size={180}>🎁</Texto>
-          <Texto en={6} y={760} size={84}>Compraste el regalo<br />por Instagram…</Texto>
-          <Texto en={s(1.6)} y={1020} size={110} color={DORADO}>…y nunca llegó.</Texto>
-          <Sfx nombre="campanas" en={0} vol={0.5} /><Sfx nombre="golpe" en={s(1.6)} vol={0.7} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={a} durationInFrames={R1.chat}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve cuantos={40} />
-          <Chat nombre="🛍️ Tienda de regalos">
-            <Burbuja en={6} mio>¿Me llega antes del 24? 🎄</Burbuja>
-            <Burbuja en={s(1.1)}>¡Sí! Transfiere hoy y sale mañana 🚚</Burbuja>
-            <Burbuja en={s(2.1)} mio>Listo, ya transferí 🙌</Burbuja>
-          </Chat>
-          <Calendario y={1010} dias={[[0, 20], [s(3.2), 21], [s(3.9), 22], [s(4.6), 23], [s(5.3), 24]]} triste={s(5.9)} />
-          <Texto en={s(3.2)} hasta={s(5.3)} y={1430} size={46} color="rgba(255,255,255,0.85)">📦 "Va en camino"… 👀</Texto>
-          <Texto en={s(5.5)} y={1420} size={58} color={DORADO}>24 de diciembre. Sin regalo.</Texto>
-          <Sfx nombre="msg_enviado" en={6} /><Sfx nombre="msg_recibido" en={s(1.1)} /><Sfx nombre="msg_enviado" en={s(2.1)} />
-          {[3.2, 3.9, 4.6, 5.3].map((t) => <Sfx key={t} nombre="tic" en={s(t)} vol={0.7} />)}
-          <Sfx nombre="fracaso" en={s(5.9)} vol={0.6} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={b} durationInFrames={R1.trado}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve cuantos={40} /><Luces />
-          <Texto en={0} y={380} size={78}>Con <span style={{ color: DORADO }}>Trado</span>, la plata<br />espera al regalo.</Texto>
-          <Sala y={640} titulo="Regalo · Audífonos inalámbricos" monto="$59.990" en={8} estados={[[8, "creada"], [s(1.4), "retenido"], [s(4.2), "liberado"]]} />
-          <Texto en={s(1.4)} hasta={s(2.8)} y={1180} size={50}>Pagas, pero no le llega al vendedor</Texto>
-          <Texto en={s(2.8)} hasta={s(4.2)} y={1180} size={50}>Si no llega, lo reportas y no se mueve</Texto>
-          <Texto en={s(4.2)} y={1180} size={50} color={DORADO}>Llega el regalo, confirmas y recién ahí se libera 🎁</Texto>
-          <Sfx nombre="whoosh_sube" en={0} vol={0.5} /><Sfx nombre="candado" en={s(1.4)} vol={0.8} /><Sfx nombre="brillo" en={s(4.2)} vol={0.7} />
-          <Destello en={s(4.2)} fuerza={0.25} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={c} durationInFrames={R1.cierre}>
-        <Cierre frase={<>Esta Navidad, compra regalos<br />por redes sin miedo.</>} />
-      </Sequence>
-    </AbsoluteFill>
+    <>
+      {escenas.map(([d, c], i) => { const from = t; t += d; return <Sequence key={i} from={from} durationInFrames={d}>{c}</Sequence>; })}
+    </>
   );
 };
 
-// ---------- Reel 2: emprendedores, "te pago cuando lo retire" ----------
+// ================= Anuncio 1: el que compra en tiendas de Instagram =================
 
-const R2 = { gancho: s(3), chat: s(7.4), trado: s(6.8), cierre: s(3.8) };
-export const DURACION_EMPRENDE = R2.gancho + R2.chat + R2.trado + R2.cierre;
+const A1: [number, number, number, number, number] = [s(2.4), s(4), s(4), s(6.8), s(4)];
+export const DURACION_INSTAGRAM = A1.reduce((a, b) => a + b, 0);
 
-export const NavidadEmprende: React.FC<{ musica?: boolean }> = ({ musica = true }) => {
-  const a = R2.gancho, b = a + R2.chat, c = b + R2.trado;
-  return (
-    <AbsoluteFill style={{ background: NOCHE }}>
-      {musica && <Musica />}
-      <Sequence durationInFrames={a}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve /><Luces />
-          <Texto en={0} y={500} size={190}>🎄🍞</Texto>
-          <Texto en={6} y={760} size={80}>¿Vendes por encargo<br />esta Navidad?</Texto>
-          <Texto en={s(1.5)} y={1010} size={68} color={DORADO} fondo="rgba(15,20,36,0.55)">Ojo con este mensaje 👇</Texto>
-          <Sfx nombre="campanas" en={0} vol={0.5} /><Sfx nombre="golpe" en={s(1.5)} vol={0.6} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={a} durationInFrames={R2.chat}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve cuantos={40} />
-          <Chat nombre="💬 Cliente nuevo">
-            <Burbuja en={6}>Hola! Quiero 10 pan de pascua para el 23 🎄</Burbuja>
-            <Burbuja en={s(1.2)} mio>¡Dale! Son $80.000, pido el pago antes 🙂</Burbuja>
-            <Burbuja en={s(2.4)}>¿Te pago cuando los retire? Te juro que soy de confianza 🙏</Burbuja>
-            <Burbuja en={s(3.8)} mio>Bueno, ya…</Burbuja>
-          </Chat>
-          <Texto en={s(4.6)} y={1180} size={50} color="rgba(255,255,255,0.85)">23 dic · 18:00… 19:00… 20:00…</Texto>
-          <Texto en={s(5.7)} y={1320} size={60} color={DORADO}>Nadie vino. Visto ✓✓</Texto>
-          <Sfx nombre="msg_recibido" en={6} /><Sfx nombre="msg_enviado" en={s(1.2)} /><Sfx nombre="msg_recibido" en={s(2.4)} /><Sfx nombre="msg_enviado" en={s(3.8)} />
-          <Sfx nombre="tic" en={s(4.6)} vol={0.6} /><Sfx nombre="grillos" en={s(5.2)} vol={0.5} /><Sfx nombre="fracaso" en={s(5.7)} vol={0.6} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={b} durationInFrames={R2.trado}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve cuantos={40} /><Luces />
-          <Texto en={0} y={380} size={76}>Con <span style={{ color: DORADO }}>Trado</span>, cobras<br />antes de hornear.</Texto>
-          <Sala y={640} titulo="10 pan de pascua · retiro el 23" monto="$80.000" en={8} estados={[[8, "creada"], [s(1.4), "retenido"], [s(4), "liberado"]]} />
-          <Texto en={s(1.4)} hasta={s(4)} y={1180} size={50}>Ves «Pago retenido» antes de comprar los ingredientes</Texto>
-          <Texto en={s(4)} y={1180} size={50} color={DORADO}>Entregas y la plata te llega a ti 🎄</Texto>
-          <Sfx nombre="whoosh_sube" en={0} vol={0.5} /><Sfx nombre="candado" en={s(1.4)} vol={0.8} /><Sfx nombre="brillo" en={s(4)} vol={0.7} />
-          <Destello en={s(4)} fuerza={0.25} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={c} durationInFrames={R2.cierre}>
-        <Cierre frase={<>Esta Navidad, que tus<br />encargos se paguen.</>} />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
-
-// ---------- Reel 3: 3 señales antes de comprar regalos por redes ----------
-
-const R3 = { gancho: s(2.8), senales: s(10.2), truco: s(4.6), cierre: s(3.8) };
-export const DURACION_SENALES = R3.gancho + R3.senales + R3.truco + R3.cierre;
-
-const SENALES: { emoji: string; titulo: string; texto: string }[] = [
-  { emoji: "💸", titulo: "Precio de ganga", texto: "«Liquidación de Navidad» a la mitad de lo que cuesta" },
-  { emoji: "⏰", titulo: "Apuro", texto: "«Quedan 2, transfiere hoy para que llegue el 24»" },
-  { emoji: "🆕", titulo: "Perfil nuevo", texto: "La cuenta se abrió en diciembre y no tiene reseñas" },
-];
-
-export const NavidadSenales: React.FC<{ musica?: boolean }> = ({ musica = true }) => {
-  const a = R3.gancho, b = a + R3.senales, c = b + R3.truco;
-  const paso = R3.senales / 3;
-  return (
-    <AbsoluteFill style={{ background: NOCHE }}>
-      {musica && <Musica />}
-      <Sequence durationInFrames={a}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve /><Luces />
-          <Texto en={0} y={540} size={96}>¿Vas a comprar regalos<br />por redes?</Texto>
-          <Texto en={s(1.2)} y={860} size={84} color={DORADO}>3 señales de estafa 🚩</Texto>
-          <Sfx nombre="campanas" en={0} vol={0.5} /><Sfx nombre="golpe" en={s(1.2)} vol={0.6} />
-        </AbsoluteFill>
-      </Sequence>
-      {SENALES.map((sn, i) => (
-        <Sequence key={i} from={a + i * paso} durationInFrames={paso}>
-          <Senal n={i + 1} {...sn} />
-        </Sequence>
-      ))}
-      <Sequence from={b} durationInFrames={R3.truco}>
-        <AbsoluteFill style={{ background: NOCHE }}>
-          <Nieve cuantos={40} /><Luces />
-          <Texto en={0} y={420} size={56} color={DORADO}>EL TRUCO 🎄</Texto>
-          <Texto en={6} y={540} size={80}>Proponle pagar<br />con Trado.</Texto>
-          <Texto en={s(1.6)} y={850} size={58} fondo={C.blanco} color={C.tinta}>✅ El que vende de verdad acepta</Texto>
-          <Texto en={s(2.6)} y={1030} size={58} fondo={C.blanco} color={C.tinta}>🚩 El estafador inventa una excusa</Texto>
-          <Sfx nombre="whoosh_sube" en={0} vol={0.5} /><Sfx nombre="brillo" en={s(1.6)} vol={0.6} /><Sfx nombre="golpe" en={s(2.6)} vol={0.6} />
-        </AbsoluteFill>
-      </Sequence>
-      <Sequence from={c} durationInFrames={R3.cierre}>
-        <Cierre frase={<>La plata queda retenida<br />hasta que llega el regalo.</>} />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
-
-const Senal: React.FC<{ n: number; emoji: string; titulo: string; texto: string }> = ({ n, emoji, titulo, texto }) => {
+const A1Gancho: React.FC = () => (
+  <Escena>
+    <Regalo x={200} y={1330} size={230} cae={10} color={ROJO} />
+    <Regalo x={540} y={1380} size={290} cae={16} color="#7C3AED" />
+    <Regalo x={880} y={1330} size={230} cae={22} color={C.azul} />
+    <Golpe en={0} y={470} cada={COMPAS / 2} palabras={[{ t: "¿Ya", size: 104 }, { t: "tienes", size: 104 }, { t: "los", size: 104, br: true }, { t: "REGALOS", color: DORADO, size: 190, br: true }, { t: "de Navidad? 🎄", size: 96 }]} />
+    <Sfx nombre="golpe" en={0} vol={0.5} /><Sfx nombre="golpe" en={7} vol={0.5} /><Sfx nombre="golpe" en={22} vol={0.8} /><Sfx nombre="whoosh_baja" en={10} vol={0.5} />
+  </Escena>
+);
+const A1Tienda: React.FC = () => (
+  <Escena nieve={false}>
+    <Linea en={0} y={250} size={64}>Lo encontraste en Instagram 😍</Linea>
+    <Telefono y={380} corazon={s(2.4)} />
+    <Linea en={s(2.8)} y={1310} size={46} fondo={C.blanco} colorTexto={C.tinta}>Tienda nueva · buen precio · "solo transferencia"</Linea>
+    <Sfx nombre="whoosh_sube" en={0} vol={0.6} /><Sfx nombre="pop_agudo" en={s(2.4)} vol={0.7} /><Sfx nombre="pop" en={s(2.8)} vol={0.5} />
+  </Escena>
+);
+const A1Estafa: React.FC = () => {
   const f = useCurrentFrame();
-  const entra = interpolate(f, [0, 10], [1, 0], { extrapolateRight: "clamp", easing: (x) => 1 - (1 - x) ** 3 });
   return (
-    <AbsoluteFill style={{ background: NOCHE, fontFamily: FUENTE, color: C.blanco }}>
-      <Nieve cuantos={40} /><Luces />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 360, display: "flex", justifyContent: "center", gap: 18 }}>
-        {[1, 2, 3].map((k) => (
-          <div key={k} style={{ width: 80, height: 16, borderRadius: 8, background: k <= n ? DORADO : "rgba(255,255,255,0.25)" }} />
-        ))}
-      </div>
-      <div style={{ position: "absolute", left: 110, right: 110, top: 470, transform: `translateX(${entra * 1100}px) rotate(${-2 + entra * 6}deg)`,
-        background: C.blanco, color: C.tinta, borderRadius: 50, padding: "60px 50px", textAlign: "center", boxShadow: "0 40px 90px rgba(0,0,0,0.45)" }}>
-        <div style={{ position: "absolute", left: -26, top: -36, width: 110, height: 110, borderRadius: "50%", background: ROJO_NAVIDAD, color: C.blanco, fontSize: 64, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>{n}</div>
-        <div style={{ fontSize: 180, transform: `scale(${rebote(f, 6)})` }}>{emoji}</div>
-        <div style={{ fontSize: 84, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 10 }}>🚩 {titulo}</div>
-        <div style={{ fontSize: 50, fontWeight: 600, lineHeight: 1.25, marginTop: 24, color: "#3A4160", opacity: suave(f, 14) }}>{texto}</div>
-      </div>
-      <Sfx nombre="whoosh_sube" en={0} vol={0.5} /><Sfx nombre="pop" en={6} vol={0.7} />
-    </AbsoluteFill>
+    <Interferencia en={s(2)}>
+      <Escena>
+        <Linea en={0} y={300} size={60}>Transferiste… y el 23 llegó esto:</Linea>
+        <Regalo x={540} y={850} size={400} cae={8} color={ROJO} abre={s(2)} />
+        {f >= s(2.2) && <div style={{ position: "absolute", left: 0, right: 0, top: 600, textAlign: "center", fontSize: 150, transform: `scale(${rebote(f, s(2.2))})` }}>💨</div>}
+        <Linea en={s(2.3)} y={1150} size={92} color={DORADO}>Una caja vacía.</Linea>
+        <Linea en={s(3)} y={1290} size={46} color="rgba(255,255,255,0.85)">Y la tienda ya no existe 👻</Linea>
+        <Sfx nombre="whoosh_baja" en={8} vol={0.5} /><Sfx nombre="golpe" en={22} vol={0.6} /><Sfx nombre="fracaso" en={s(2)} vol={0.8} />
+      </Escena>
+    </Interferencia>
   );
 };
+const A1Trado: React.FC = () => (
+  <Escena>
+    <Rayos en={0} x={540} y={540} r={460} />
+    <Regalo x={540} y={540} size={300} cae={0} color={ROJO} etiqueta />
+    <Candado x={680} y={640} en={8} size={130} />
+    <Golpe en={6} y={760} cada={5} size={84} palabras={[{ t: "Con" }, { t: "Trado,", color: DORADO, br: true }, { t: "tu" }, { t: "plata" }, { t: "espera" }, { t: "al" }, { t: "regalo." }]} />
+    <Beneficios y={1010} en={s(1.5)} items={["Pagas, pero la plata queda retenida", "Se libera cuando te llega", "Si no llega, la plata no se mueve"]} />
+    <Confeti en={s(3.6)} x={540} y={540} n={60} semilla="a1" />
+    <Sfx nombre="candado" en={8} vol={0.8} />
+    {[0, 1, 2].map((i) => <Sfx key={i} nombre="pop" en={s(1.5) + i * s(0.75)} vol={0.6} />)}
+    <Sfx nombre="brillo" en={s(3.6)} vol={0.6} />
+  </Escena>
+);
+export const NavidadInstagram: React.FC<{ musica?: boolean }> = ({ musica = true }) => (
+  <AbsoluteFill style={{ background: "#0F1424" }}>
+    {musica && <Musica />}
+    <Cadena escenas={[[A1[0], <A1Gancho />], [A1[1], <A1Tienda />], [A1[2], <A1Estafa />], [A1[3], <A1Trado />], [A1[4], <Cierre frase={<>Compra tus regalos<br />tranquilo 🎄</>} />]]} />
+  </AbsoluteFill>
+);
+
+// ================= Anuncio 2: el que regala algo usado (Marketplace) =================
+
+const A2: [number, number, number, number, number] = [s(2.4), s(3.6), s(3.8), s(7), s(4)];
+export const DURACION_SEGUNDAMANO = A2.reduce((a, b) => a + b, 0);
+
+const A2Gancho: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <Escena>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1150, textAlign: "center", fontSize: 300, transform: `scale(${rebote(f, 20)}) rotate(${Math.sin(f / 6) * 6}deg)` }}>🎮</div>
+      <Golpe en={0} y={460} cada={COMPAS / 2} palabras={[{ t: "¿Le", size: 100 }, { t: "vas", size: 100 }, { t: "a", size: 100 }, { t: "regalar", size: 100, br: true }, { t: "una", size: 100, br: true }, { t: "PLAY", color: DORADO, size: 200, br: true }, { t: "usada?", size: 110 }]} />
+      <Sfx nombre="golpe" en={0} vol={0.5} /><Sfx nombre="golpe" en={22} vol={0.6} /><Sfx nombre="golpe" en={30} vol={0.8} />
+    </Escena>
+  );
+};
+const A2Precio: React.FC = () => {
+  const f = useCurrentFrame();
+  const tacha = interpolate(f, [s(1), s(1.3)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <Escena nieve={false}>
+      <Linea en={0} y={330} size={62}>Por Marketplace sale mucho más barata</Linea>
+      <div style={{ position: "absolute", left: 140, right: 140, top: 560, textAlign: "center", opacity: suave(f, 6) }}>
+        <div style={{ fontSize: 44, fontWeight: 700, color: "rgba(255,255,255,0.75)" }}>En tienda</div>
+        <div style={{ position: "relative", display: "inline-block", fontSize: 120, fontWeight: 800, color: "rgba(255,255,255,0.8)" }}>
+          $600.000
+          <div style={{ position: "absolute", left: -10, right: -10, top: "52%", height: 16, borderRadius: 8, background: ROJO, transform: `scaleX(${tacha})`, transformOrigin: "left" }} />
+        </div>
+      </div>
+      {f >= s(1.6) && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 900, display: "flex", justifyContent: "center" }}>
+          <div style={{ background: DORADO, color: C.tinta, borderRadius: 40, padding: "28px 50px", textAlign: "center", transform: `scale(${rebote(f, s(1.6))}) rotate(-3deg)`, boxShadow: "0 24px 60px rgba(0,0,0,0.4)" }}>
+            <div style={{ fontSize: 44, fontWeight: 800 }}>Usada, como nueva</div>
+            <div style={{ fontSize: 150, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1 }}>$350.000</div>
+          </div>
+        </div>
+      )}
+      <Linea en={s(2.5)} y={1300} size={56} color={DORADO}>Regalazo a mitad de precio ✨</Linea>
+      <Sfx nombre="tachon" en={s(1)} vol={0.7} /><Sfx nombre="pop_agudo" en={s(1.6)} vol={0.7} /><Sfx nombre="brillo" en={s(2.5)} vol={0.5} />
+    </Escena>
+  );
+};
+const A2Riesgo: React.FC = () => {
+  const f = useCurrentFrame();
+  const flashes = [{ e: "🧾", t: "Comprobante falso" }, { e: "📭", t: "Nunca llega" }, { e: "🔁", t: "Llega otra cosa" }];
+  return (
+    <Interferencia en={s(1)} dur={10}>
+      <Escena>
+        <Linea en={0} y={300} size={66}>El problema: no conoces<br />al vendedor 😬</Linea>
+        {flashes.map((fl, i) => {
+          const t = s(0.9) + i * s(0.8);
+          if (f < t) return null;
+          const k = rebote(f, t);
+          return (
+            <div key={i} style={{ position: "absolute", left: 150, right: 150, top: 640 + i * 200, display: "flex", alignItems: "center", gap: 26, background: C.blanco, color: C.tinta, borderRadius: 34, padding: "26px 34px",
+              transform: `translateX(${(1 - k) * (i % 2 ? -800 : 800)}px) rotate(${i % 2 ? 2 : -2}deg)`, boxShadow: "0 20px 50px rgba(0,0,0,0.4)" }}>
+              <span style={{ fontSize: 90 }}>{fl.e}</span>
+              <span style={{ fontSize: 58, fontWeight: 800 }}>🚩 {fl.t}</span>
+            </div>
+          );
+        })}
+        {[0, 1, 2].map((i) => <Sfx key={i} nombre="golpe" en={s(0.9) + i * s(0.8)} vol={0.55} />)}
+      </Escena>
+    </Interferencia>
+  );
+};
+const A2Trado: React.FC = () => (
+  <Escena>
+    <Golpe en={0} y={270} cada={5} size={78} palabras={[{ t: "Con" }, { t: "Trado", color: DORADO }, { t: "la", br: true }, { t: "revisas" }, { t: "antes", br: true }, { t: "de" }, { t: "que" }, { t: "se" }, { t: "libere", br: true }, { t: "la" }, { t: "plata" }]} />
+    <Sala y={770} titulo="PlayStation 5 · usada" monto="$350.000" en={8} estados={[[8, "creada"], [s(1.2), "retenido"], [s(4.4), "liberado"]]} />
+    <Beneficios y={1160} en={s(1.8)} cada={s(0.8)} items={["En persona: la pruebas ahí mismo", "Por envío: la revisas al recibirla", "Recién ahí se libera la plata"]} />
+    <Confeti en={s(4.4)} x={540} y={800} n={60} semilla="a2" />
+    <Sfx nombre="whoosh_sube" en={8} vol={0.5} /><Sfx nombre="candado" en={s(1.2)} vol={0.8} />
+    {[0, 1, 2].map((i) => <Sfx key={i} nombre="pop" en={s(1.8) + i * s(0.8)} vol={0.6} />)}
+    <Sfx nombre="brillo" en={s(4.4)} vol={0.6} />
+  </Escena>
+);
+export const NavidadSegundaMano: React.FC<{ musica?: boolean }> = ({ musica = true }) => (
+  <AbsoluteFill style={{ background: "#0F1424" }}>
+    {musica && <Musica />}
+    <Cadena escenas={[[A2[0], <A2Gancho />], [A2[1], <A2Precio />], [A2[2], <A2Riesgo />], [A2[3], <A2Trado />], [A2[4], <Cierre frase={<>Regala usado,<br />sin miedo 🎁</>} />]]} />
+  </AbsoluteFill>
+);
+
+// ================= Anuncio 3: el que vende por Instagram =================
+
+const A3: [number, number, number, number, number] = [s(2.6), s(3.8), s(3.6), s(6.6), s(4)];
+export const DURACION_VENDEDORES = A3.reduce((a, b) => a + b, 0);
+
+const A3Gancho: React.FC = () => (
+  <Escena>
+    <Regalo x={250} y={1350} size={210} cae={14} color="#7C3AED" />
+    <Regalo x={830} y={1340} size={240} cae={20} color={ROJO} />
+    <Golpe en={0} y={460} cada={COMPAS / 2} palabras={[{ t: "¿Vendes", size: 104 }, { t: "por", size: 104, br: true }, { t: "INSTAGRAM?", color: DORADO, size: 150, br: true }, { t: "Esta", size: 76 }, { t: "semana", size: 76 }, { t: "todos", size: 76, br: true }, { t: "compran", size: 76 }, { t: "regalos", size: 76 }, { t: "🎄", size: 76 }]} />
+    <Sfx nombre="golpe" en={0} vol={0.5} /><Sfx nombre="golpe" en={15} vol={0.8} /><Sfx nombre="campanas" en={30} vol={0.5} />
+  </Escena>
+);
+const A3Mensajes: React.FC = () => {
+  const f = useCurrentFrame();
+  const dms = ["¿Y cómo sé que no eres estafa? 🤔", "No conozco tu tienda…", "¿Puedo pagar cuando me llegue?", "Mmm, lo voy a pensar 😅"];
+  return (
+    <Escena nieve={false}>
+      <Linea en={0} y={280} size={62}>Pero te escriben esto:</Linea>
+      {dms.map((d, i) => {
+        const t = 8 + i * s(0.55);
+        if (f < t) return null;
+        const k = rebote(f, t);
+        return (
+          <div key={i} style={{ position: "absolute", left: 90, right: 90, top: 440 + i * 175, display: "flex", alignItems: "center", gap: 22, background: C.blanco, color: C.tinta, borderRadius: 32, padding: "22px 28px",
+            boxShadow: "0 16px 40px rgba(0,0,0,0.35)", transform: `translateY(${(1 - k) * -200}px) scale(${k})` }}>
+            <div style={{ width: 70, height: 70, flex: "none", borderRadius: "50%", background: `conic-gradient(${DORADO}, ${ROJO}, #7C3AED, ${DORADO})`, padding: 4 }}>
+              <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#EEF0F7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, fontWeight: 800, color: "#5B6075" }}>{"MJCA"[i]}</div>
+            </div>
+            <span style={{ fontSize: 42, fontWeight: 700 }}>{d}</span>
+          </div>
+        );
+      })}
+      <Linea en={s(2.8)} y={1200} size={60} color={DORADO}>…y no te compran 💸</Linea>
+      {[0, 1, 2, 3].map((i) => <Sfx key={i} nombre="msg_recibido" en={8 + i * s(0.55)} vol={0.7} />)}
+      <Sfx nombre="fracaso" en={s(2.8)} vol={0.5} />
+    </Escena>
+  );
+};
+const A3Link: React.FC = () => {
+  const f = useCurrentFrame();
+  const Bur: React.FC<{ en: number; mio?: boolean; children: React.ReactNode }> = ({ en, mio, children }) => {
+    if (f < en) return null;
+    const k = rebote(f, en);
+    return <div style={{ alignSelf: mio ? "flex-end" : "flex-start", maxWidth: "84%", fontSize: 46, fontWeight: 700, lineHeight: 1.2, padding: "20px 28px", borderRadius: mio ? "30px 30px 10px 30px" : "30px 30px 30px 10px",
+      background: mio ? "#DCF8C6" : C.blanco, color: C.tinta, boxShadow: "0 12px 30px rgba(0,0,0,0.3)", transform: `scale(${k})`, transformOrigin: mio ? "right bottom" : "left bottom" }}>{children}</div>;
+  };
+  return (
+    <Escena>
+      <Linea en={0} y={280} size={64}>Mándales tu link de Trado 👇</Linea>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 430, display: "flex", flexDirection: "column", gap: 22 }}>
+        <Bur en={6}>¿Y cómo sé que no eres estafa? 🤔</Bur>
+        <Bur en={s(0.9)} mio>Paga en esta sala: la plata queda retenida hasta que te llegue 🎁</Bur>
+      </div>
+      <Sala y={900} x={220} ancho={640} titulo="Caja de regalo · envío" monto="$34.990" en={s(1.6)} estados={[[s(1.6), "creada"], [s(2.7), "retenido"]]} />
+      <Linea en={s(2.7)} y={1350} size={58} fondo={C.blanco} colorTexto={C.tinta}>"¡Así sí! Pago altiro 🙌"</Linea>
+      <Sfx nombre="msg_recibido" en={6} /><Sfx nombre="msg_enviado" en={s(0.9)} /><Sfx nombre="pop_agudo" en={s(1.6)} vol={0.6} /><Sfx nombre="candado" en={s(2.7)} vol={0.8} />
+    </Escena>
+  );
+};
+const A3Beneficios: React.FC = () => (
+  <Escena>
+    <Golpe en={0} y={290} cada={5} size={92} palabras={[{ t: "Vende" }, { t: "más", color: DORADO }, { t: "esta", br: true }, { t: "Navidad", color: DORADO }, { t: "🎄" }]} />
+    <Beneficios y={560} en={s(1)} cada={s(0.8)} items={["Le vendes a gente que no te conoce", "El cliente paga antes: ves «Pago retenido»", "Despachas tranquilo y la plata te llega", "Tu primera sala, sin comisión"]} />
+    <Confeti en={s(4.4)} x={540} y={600} n={70} semilla="a3" />
+    {[0, 1, 2, 3].map((i) => <Sfx key={i} nombre="pop" en={s(1) + i * s(0.8)} vol={0.6} />)}
+    <Sfx nombre="brillo" en={s(4.4)} vol={0.6} />
+  </Escena>
+);
+export const NavidadVendedores: React.FC<{ musica?: boolean }> = ({ musica = true }) => (
+  <AbsoluteFill style={{ background: "#0F1424" }}>
+    {musica && <Musica />}
+    <Cadena escenas={[[A3[0], <A3Gancho />], [A3[1], <A3Mensajes />], [A3[2], <A3Link />], [A3[3], <A3Beneficios />], [A3[4], <Cierre frase={<>Que esta Navidad<br />te compren más 🎁</>} />]]} />
+  </AbsoluteFill>
+);
