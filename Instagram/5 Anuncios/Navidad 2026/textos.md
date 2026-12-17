@@ -4,7 +4,7 @@ Cuatro reels de ~20–27 s (1080 × 1920, con música navideña propia), uno por
 Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadInstagram`,
 `NavidadSegundaMano`, `NavidadVendedores` y `NavidadEntradas`); la música sale de `scripts/recursos/navidad.py`.
 
-Botón del anuncio en los tres: **Registrarte** →
+Botón del anuncio en los cuatro: **Registrarte** →
 https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026&utm_content=<nombre-del-video>
 
 Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de audiencia original»
