@@ -18,7 +18,7 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 
 **Texto principal**
 > Abriste el regalo que compraste por Instagram… y venía vacío 😱
-> Si los compras en una tienda de Instagram que no conoces, paga con Trado: la plata queda retenida y se libera cuando te llega el regalo. Si no llega, la plata no se mueve.
+> Si compras regalos en una tienda de Instagram que no conoces, paga con Trado: la plata queda retenida y se libera cuando te llega el regalo. Si no llega, la plata no se mueve.
 > Regístrate gratis en trado.cl 🎄
 
 **Título:** Compra tus regalos tranquilo
