@@ -318,7 +318,7 @@ const Rebobina: React.FC<{ texto: string }> = ({ texto }) => {
 
 // ================= Anuncio 1: el que compra en tiendas de Instagram =================
 
-const A1: [number, number, number, number, number] = [s(3.4), s(0.9), s(3.9), s(6.8), s(4)];
+const A1: [number, number, number, number, number] = [s(3.4), s(0.9), s(5.4), s(6.8), s(4)];
 export const DURACION_INSTAGRAM = A1.reduce((a, b) => a + b, 0);
 
 const A1Gancho: React.FC = () => {
@@ -340,11 +340,11 @@ const A1Gancho: React.FC = () => {
 };
 const A1Tienda: React.FC = () => (
   <Escena nieve={false}>
-    <Linea en={0} y={250} size={64}>Lo encontraste en Instagram 😍</Linea>
-    <Telefono y={380} corazon={s(2.4)} />
-    <Linea en={s(2.4)} hasta={s(3.2)} y={1310} size={46} fondo={C.blanco} colorTexto={C.tinta}>Tienda nueva · buen precio · "solo transferencia"</Linea>
-    <Linea en={s(3.2)} y={1310} size={58} fondo={DORADO} colorTexto={C.tinta}>…y le transferiste 💸</Linea>
-    <Sfx nombre="whoosh_sube" en={0} vol={0.6} /><Sfx nombre="pop_agudo" en={s(2.4)} vol={0.7} /><Sfx nombre="pop" en={s(2.4)} vol={0.5} /><Sfx nombre="golpe" en={s(3.2)} vol={0.6} />
+    <Linea en={0} y={250} size={58}>Lo encontraste en Instagram 😍</Linea>
+    <Telefono y={380} corazon={s(1.7)} />
+    <Linea en={s(2.1)} hasta={s(4)} y={1310} size={54} fondo={C.blanco} colorTexto={C.tinta}>Tienda nueva · solo transferencia</Linea>
+    <Linea en={s(4)} y={1310} size={58} fondo={DORADO} colorTexto={C.tinta}>…y le transferiste 💸</Linea>
+    <Sfx nombre="whoosh_sube" en={0} vol={0.6} /><Sfx nombre="pop_agudo" en={s(1.7)} vol={0.7} /><Sfx nombre="pop" en={s(2.1)} vol={0.5} /><Sfx nombre="golpe" en={s(4)} vol={0.6} />
   </Escena>
 );
 const A1Trado: React.FC = () => (
