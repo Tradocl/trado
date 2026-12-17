@@ -419,7 +419,7 @@ const A2Precio: React.FC = () => {
 };
 const A2Riesgo: React.FC = () => {
   const f = useCurrentFrame();
-  const flashes = [{ e: "🧾", t: "Comprobante falso" }, { e: "📭", t: "Nunca llega" }, { e: "🔁", t: "Llega otra cosa" }];
+  const flashes = [{ e: "💸", t: "Te apura a transferir" }, { e: "🛠️", t: "Llega fallada" }, { e: "👻", t: "Te bloquea al pagar" }];
   return (
     <Interferencia en={s(1.1)} dur={10}>
       <Escena>
@@ -429,10 +429,10 @@ const A2Riesgo: React.FC = () => {
           if (f < t) return null;
           const k = rebote(f, t);
           return (
-            <div key={i} style={{ position: "absolute", left: 150, right: 150, top: 640 + i * 200, display: "flex", alignItems: "center", gap: 26, background: C.blanco, color: C.tinta, borderRadius: 34, padding: "26px 34px",
+            <div key={i} style={{ position: "absolute", left: 80, right: 80, top: 620 + i * 220, display: "flex", alignItems: "center", gap: 26, background: C.blanco, color: C.tinta, borderRadius: 34, padding: "26px 34px",
               transform: `translateX(${(1 - k) * (i % 2 ? -800 : 800)}px) rotate(${i % 2 ? 2 : -2}deg)`, boxShadow: "0 20px 50px rgba(0,0,0,0.4)" }}>
               <span style={{ fontSize: 90 }}>{fl.e}</span>
-              <span style={{ fontSize: 58, fontWeight: 800 }}>🚩 {fl.t}</span>
+              <span style={{ fontSize: 58, fontWeight: 800, whiteSpace: "nowrap" }}>{fl.t}</span>
             </div>
           );
         })}
