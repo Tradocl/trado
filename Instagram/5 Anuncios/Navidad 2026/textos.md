@@ -17,7 +17,7 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 **Público:** 18–40 años. Intereses: compras en línea, Instagram Shopping, regalos, moda, accesorios, belleza.
 
 **Texto principal**
-> ¿Ya tienes los regalos de Navidad? 🎁
+> Abriste el regalo que compraste por Instagram… y venía vacío 😱
 > Si los compras en una tienda de Instagram que no conoces, paga con Trado: la plata queda retenida y se libera cuando te llega el regalo. Si no llega, la plata no se mueve.
 > Regístrate gratis en trado.cl 🎄
 
@@ -30,7 +30,7 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 **Público:** 18–45 años. Intereses: Facebook Marketplace, productos de segunda mano, videojuegos, PlayStation, iPhone, tecnología.
 
 **Texto principal**
-> ¿Le vas a regalar una consola o un celular usado? 🎮
+> Compré una Play usada para regalar… y llegó un ladrillo 🧱
 > Por Marketplace sale mucho más barato, pero no conoces al vendedor. Con Trado lo revisas antes de que se libere la plata: en persona lo pruebas ahí mismo; por envío, al recibirlo.
 > Regístrate gratis en trado.cl 🎁
 
@@ -43,7 +43,7 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 **Público:** 22–50 años. Intereses: emprendimiento, pequeñas empresas, comercio electrónico, Instagram Shopping, repostería, artesanía.
 
 **Texto principal**
-> "¿Y cómo sé que no eres estafa?" 🤔 Esta semana todos compran regalos, y muchos no te compran porque no te conocen.
+> "¿Y cómo sé que no eres estafa?" 🤔 Por ese mensaje estás perdiendo ventas esta Navidad.
 > Mándales tu link de Trado: el cliente paga antes, tú ves «Pago retenido» y despachas tranquilo.
 > Regístrate gratis en trado.cl. Tu primera sala va sin comisión 🎄
 
