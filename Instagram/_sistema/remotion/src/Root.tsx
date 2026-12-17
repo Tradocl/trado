@@ -27,5 +27,7 @@ export const Root: React.FC = () => (
       durationInFrames={Navidad.DURACION_SEGUNDAMANO} fps={FPS} width={W} height={H} />
     <Composition id="NavidadVendedores" component={Navidad.NavidadVendedores} defaultProps={{ musica: true }}
       durationInFrames={Navidad.DURACION_VENDEDORES} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadEntradas" component={Navidad.NavidadEntradas} defaultProps={{ musica: true }}
+      durationInFrames={Navidad.DURACION_ENTRADAS} fps={FPS} width={W} height={H} />
   </>
 );

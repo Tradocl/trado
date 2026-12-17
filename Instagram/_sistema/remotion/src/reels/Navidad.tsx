@@ -554,3 +554,144 @@ export const NavidadVendedores: React.FC<{ musica?: boolean }> = ({ musica = tru
     <Cadena escenas={[[A3[0], <A3Gancho />], [A3[1], <A3Mensajes />], [A3[2], <A3Link />], [A3[3], <A3Beneficios />], [A3[4], <Cierre frase={<>Que esta Navidad<br />te compren más 🎁</>} />]]} />
   </AbsoluteFill>
 );
+
+// ================= Anuncio 4: entradas de reventa para conciertos =================
+// Sin artistas, festivales ni ticketeras reales. Lo que se dice de Trado: la plata queda retenida,
+// revisas la entrada y, si no es válida, lo reportas y la plata no se mueve.
+
+const A4: [number, number, number, number, number, number] = [s(4.4), s(0.9), s(5.2), s(4), s(8), s(4)];
+export const DURACION_ENTRADAS = A4.reduce((a, b) => a + b, 0);
+
+/** Un QR inventado, dibujado con cuadritos (no lleva a ningún lado) */
+const QrFalso: React.FC<{ size: number; semilla?: string }> = ({ size, semilla = "qr" }) => {
+  const n = 21, c = size / n;
+  const ojo = (x: number, y: number) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: "block", background: C.blanco }}>
+      {Array.from({ length: n * n }, (_, i) => {
+        const x = i % n, y = Math.floor(i / n);
+        if (ojo(x, y)) return null;
+        return random(`${semilla}${i}`) > 0.52 ? <rect key={i} x={x * c} y={y * c} width={c} height={c} fill={C.tinta} /> : null;
+      })}
+      {[[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y], k) => (
+        <g key={k}><rect x={x * c} y={y * c} width={7 * c} height={7 * c} fill={C.tinta} /><rect x={(x + 1) * c} y={(y + 1) * c} width={5 * c} height={5 * c} fill={C.blanco} /><rect x={(x + 2) * c} y={(y + 2) * c} width={3 * c} height={3 * c} fill={C.tinta} /></g>
+      ))}
+    </svg>
+  );
+};
+
+/** Entrada de concierto genérica */
+const Entrada: React.FC<{ x: number; y: number; ancho?: number; giro?: number; nombre?: string; semilla?: string }> = ({ x, y, ancho = 760, giro = 0, nombre, semilla }) => {
+  const alto = ancho * 0.46;
+  return (
+    <div style={{ position: "absolute", left: x - ancho / 2, top: y - alto / 2, width: ancho, height: alto, transform: `rotate(${giro}deg)`, display: "flex", borderRadius: 28, overflow: "hidden",
+      boxShadow: "0 30px 70px rgba(0,0,0,0.5)", background: `linear-gradient(120deg, #7C3AED, ${ROJO} 70%, ${DORADO})`, color: C.blanco, fontFamily: FUENTE }}>
+      <div style={{ flex: 1, padding: ancho * 0.05, display: "flex", flexDirection: "column", justifyContent: "space-between", borderRight: "4px dashed rgba(255,255,255,0.6)" }}>
+        <div style={{ fontSize: ancho * 0.03, fontWeight: 800, letterSpacing: "0.16em", opacity: 0.9 }}>CONCIERTO · VERANO 2027</div>
+        <div style={{ fontSize: ancho * 0.085, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.03em" }}>🎤 Cancha<br />general</div>
+        <div style={{ fontSize: nombre ? ancho * 0.062 : ancho * 0.032, fontWeight: 800, opacity: nombre ? 1 : 0.9, background: nombre ? "rgba(15,20,36,0.55)" : undefined, borderRadius: 12, padding: nombre ? "2px 10px" : 0, alignSelf: "flex-start" }}>{nombre ? `Para: ${nombre}` : "Sábado · 21:00 · Acceso 1"}</div>
+      </div>
+      <div style={{ width: alto * 0.9, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.12)" }}>
+        <div style={{ padding: 8, background: C.blanco, borderRadius: 10 }}><QrFalso size={alto * 0.62} semilla={semilla} /></div>
+      </div>
+    </div>
+  );
+};
+
+const A4Gancho: React.FC = () => {
+  const f = useCurrentFrame();
+  const barrido = interpolate(f, [s(1.6), s(2.4)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const error = f >= s(2.5);
+  const k = rebote(f, 4);
+  return (
+    <Interferencia en={s(2.5)} dur={16}>
+      <Escena>
+        <Pov />
+        <Golpe en={0} y={350} cada={4} size={72} palabras={[{ t: "Le" }, { t: "regalaste" }, { t: "entradas", color: DORADO, br: true }, { t: "para" }, { t: "el" }, { t: "concierto…" }]} />
+        <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - k) * 900}px) rotate(${(1 - k) * 10}deg)` }}>
+          <Entrada x={540} y={860} giro={-3} semilla="regalo" />
+        </div>
+        {f >= s(1.6) && !error && <div style={{ position: "absolute", left: 160, right: 160, top: 690 + barrido * 330, height: 10, background: "#7CFFB2", boxShadow: "0 0 30px #7CFFB2", borderRadius: 5 }} />}
+        {error && <AbsoluteFill style={{ background: `rgba(229,72,77,${0.35 * Math.max(0, 1 - (f - s(2.5)) / 20)})` }} />}
+        <Remate en={s(2.5)} y={1130} texto="❌ QR YA USADO" size={104} color={C.blanco} />
+        <Linea en={s(3.3)} y={1300} size={50} color="rgba(255,255,255,0.9)">Y se quedaron afuera 😭</Linea>
+        <Sfx nombre="golpe" en={0} vol={0.6} /><Sfx nombre="whoosh_sube" en={4} vol={0.5} />
+        <Sfx nombre="beep" en={s(1.6)} vol={0.5} /><Sfx nombre="fracaso" en={s(2.5)} vol={0.8} /><Sfx nombre="golpe" en={s(2.5)} vol={0.9} />
+        <Destello en={s(2.5)} fuerza={0.35} />
+      </Escena>
+    </Interferencia>
+  );
+};
+
+const A4Reventa: React.FC = () => {
+  const f = useCurrentFrame();
+  const Bur: React.FC<{ en: number; mio?: boolean; children: React.ReactNode }> = ({ en, mio, children }) => {
+    if (f < en) return null;
+    const k = rebote(f, en);
+    return <div style={{ alignSelf: mio ? "flex-end" : "flex-start", maxWidth: "84%", fontSize: 46, fontWeight: 700, lineHeight: 1.2, padding: "20px 28px", borderRadius: mio ? "30px 30px 10px 30px" : "30px 30px 30px 10px",
+      background: mio ? "#DCF8C6" : C.blanco, color: C.tinta, boxShadow: "0 12px 30px rgba(0,0,0,0.3)", transform: `scale(${k})`, transformOrigin: mio ? "right bottom" : "left bottom" }}>{children}</div>;
+  };
+  return (
+    <Escena nieve={false}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 270, display: "flex", alignItems: "center", gap: 20, background: C.blanco, color: C.tinta, borderRadius: 32, padding: "22px 28px",
+        boxShadow: "0 16px 40px rgba(0,0,0,0.35)", transform: `scale(${rebote(f, 0)})` }}>
+        <div style={{ width: 80, height: 80, flex: "none", borderRadius: "50%", background: `conic-gradient(${DORADO}, ${ROJO}, #7C3AED, ${DORADO})`, padding: 4 }}>
+          <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#EEF0F7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36 }}>🎟️</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 30, fontWeight: 800 }}>entradas.reventa.cl</div>
+          <div style={{ fontSize: 40, fontWeight: 800 }}>Agotado en la ticketera 🔥 Vendo 2</div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 470, display: "flex", flexDirection: "column", gap: 22 }}>
+        <Bur en={s(0.9)} mio>¿Me las transfieres a mi nombre por la ticketera?</Bur>
+        <Bur en={s(2)}>No se puede 😅 Transfiéreme y te mando el PDF altiro 🙏</Bur>
+        <Bur en={s(3.2)} mio>Ya, dale. Transferido 🙌</Bur>
+      </div>
+      <Linea en={s(4.2)} y={1250} size={50} color={DORADO}>Te mandó el PDF… y ahí quedó.</Linea>
+      <Sfx nombre="pop" en={0} vol={0.5} /><Sfx nombre="msg_enviado" en={s(0.9)} /><Sfx nombre="msg_recibido" en={s(2)} /><Sfx nombre="msg_enviado" en={s(3.2)} />
+    </Escena>
+  );
+};
+
+const A4Copias: React.FC = () => {
+  const f = useCurrentFrame();
+  const nombres = ["Javi", "Cata", "Nico", "Tú 😳"];
+  return (
+    <Escena>
+      <Linea en={0} y={280} size={64}>El mismo PDF se lo vendió a…</Linea>
+      {nombres.map((n, i) => {
+        const t = s(0.7) + i * s(0.7);
+        if (f < t) return null;
+        const k = rebote(f, t);
+        return (
+          <div key={i} style={{ position: "absolute", inset: 0, transform: `translate(${(1 - k) * 600}px, ${(1 - k) * -300}px) scale(${0.62 + 0.38 * k})`, transformOrigin: "50% 40%" }}>
+            <Entrada x={[290, 790, 290, 790][i]} y={[600, 640, 930, 970][i]} ancho={470} giro={[-6, 5, -3, 4][i]} nombre={n} semilla="regalo" />
+          </div>
+        );
+      })}
+      <Remate en={s(3.4)} y={1210} texto="4 PERSONAS" size={130} />
+      {nombres.map((_, i) => <Sfx key={i} nombre="pop_agudo" en={s(0.7) + i * s(0.7)} vol={0.6} />)}
+      <Sfx nombre="golpe" en={s(3.4)} vol={0.8} />
+    </Escena>
+  );
+};
+
+const A4Trado: React.FC = () => (
+  <Escena>
+    <Golpe en={0} y={270} cada={5} size={80} palabras={[{ t: "Con" }, { t: "Trado,", color: DORADO }, { t: "la", br: true }, { t: "plata" }, { t: "no" }, { t: "se" }, { t: "va", br: true }, { t: "con" }, { t: "el" }, { t: "revendedor" }]} />
+    <Sala y={600} titulo="2 entradas · cancha general" monto="$240.000" en={8} estados={[[8, "creada"], [s(1.4), "retenido"], [s(6.2), "liberado"]]} />
+    <Beneficios y={1000} en={s(2.2)} cada={s(1.1)} items={["Pagas, pero la plata queda retenida", "Pide que te la transfiera a tu nombre", "Si no es válida, la plata no se mueve"]} />
+    <Confeti en={s(6.2)} x={540} y={700} n={60} semilla="a4" />
+    <Sfx nombre="whoosh_sube" en={8} vol={0.5} /><Sfx nombre="candado" en={s(1.4)} vol={0.8} />
+    {[0, 1, 2].map((i) => <Sfx key={i} nombre="pop" en={s(2.2) + i * s(1.1)} vol={0.6} />)}
+    <Sfx nombre="brillo" en={s(6.2)} vol={0.6} />
+  </Escena>
+);
+
+export const NavidadEntradas: React.FC<{ musica?: boolean }> = ({ musica = true }) => (
+  <AbsoluteFill style={{ background: "#0F1424" }}>
+    {musica && <Musica />}
+    <Cadena escenas={[[A4[0], <A4Gancho />], [A4[1], <Rebobina texto="⏪ 2 semanas antes…" />], [A4[2], <A4Reventa />], [A4[3], <A4Copias />], [A4[4], <A4Trado />], [A4[5], <Cierre frase={<>Regala entradas<br />sin quedarte afuera 🎤</>} />]]} />
+  </AbsoluteFill>
+);

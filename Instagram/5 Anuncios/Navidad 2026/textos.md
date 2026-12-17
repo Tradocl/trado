@@ -1,8 +1,8 @@
 # Anuncios de Navidad 2026
 
-Tres reels de ~21 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
+Cuatro reels de ~20–27 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
 Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadInstagram`,
-`NavidadSegundaMano` y `NavidadVendedores`); la música sale de `scripts/recursos/navidad.py`.
+`NavidadSegundaMano`, `NavidadVendedores` y `NavidadEntradas`); la música sale de `scripts/recursos/navidad.py`.
 
 Botón del anuncio en los tres: **Registrarte** →
 https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026&utm_content=<nombre-del-video>
@@ -51,8 +51,21 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 
 ---
 
+## 4 · NavidadEntradas.mp4 — el que compra entradas de reventa (para regalar o para ir)
+
+**Público:** 18–34 años. Intereses: conciertos, festivales de música, música en vivo, ticketeras.
+
+**Texto principal**
+> Le regalaste entradas para el concierto… y en la puerta: "QR ya usado" ❌
+> En la reventa, el mismo PDF se lo venden a varias personas. Con Trado la plata queda retenida: pide que te transfieran la entrada a tu nombre y, si no es válida, lo reportas y la plata no se mueve.
+> Regístrate gratis en trado.cl 🎤🎄
+
+**Título:** Regala entradas sin quedarte afuera
+
+---
+
 ### Lo que no se dice
 
 - Nada de "100 % seguro", "cero estafas" ni "garantizado".
 - Ninguna cifra de comisión, salvo "tu primera sala va sin comisión" (real: `PRIMERA_SALA_GRATIS_HASTA` en `src/lib/utils.ts`).
-- Tiendas, clientes y precios del video son inventados. Los precios de la consola ($600.000 en tienda, $350.000 usada) son de ejemplo.
+- Tiendas, clientes y precios del video son inventados. En el de entradas no se nombra ningún artista, festival ni ticketera. Los precios de la consola ($600.000 en tienda, $350.000 usada) son de ejemplo.
