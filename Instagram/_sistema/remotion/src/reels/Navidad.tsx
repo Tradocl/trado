@@ -842,16 +842,24 @@ export const NavidadTrato: React.FC = () => (
 // Corte → Trado con el eslogan en la pantalla → se rebobina el chat → el botón "Transferir" se da vuelta a
 // "Pagar con Trado" → el vendedor no quiere, te bloquea → "SE FUE". La plata nunca salió.
 
-const T6 = { corte: s(5), negro: s(5.4), logo: s(5.6), rebobina: s(8.4), chat: s(9.1), tap: s(9.8), bloqueo: s(13.6), fin: s(16.3) };
+const T6 = { corte: s(5), negro: s(5.4), logo: s(5.6), rebobina: s(8.6), chat: s(9.6), tap: s(11), bloqueo: s(17), fin: s(20) };
+// La tensión de este parte desde cero (el primer mensaje entra en pantalla) y va un poco más pausada
+const MSJ6A: typeof MSJ5 = [
+  { de: "otro", t: "iPhone 14 como nuevo 🎁 $420.000. Ideal pa regalo", en: 4 },
+  { de: "yo", t: "¿Lo puedo ver antes de pagar?", en: 28 },
+  { de: "otro", t: "Transfiéreme YA o se lo vendo a otro 😤", en: 52, sacude: true },
+  { de: "otro", t: "Tengo 3 interesados 🔥", en: 78 },
+  { de: "otro", t: "¿¿Y?? ⏳", en: 106, sacude: true },
+];
 export const DURACION_TRATO2 = T6.fin + s(4);
 
 type Msj6 = { de: "otro" | "yo" | "sistema"; t: string; en: number; sacude?: boolean; tarjeta?: boolean };
 const MSJ6: Msj6[] = [
-  ...MSJ5.map((m) => ({ ...m, en: m.en - 1000 })), // ya estaban
+  ...MSJ6A.map((m) => ({ ...m, en: m.en - 1000 })), // ya estaban
   { de: "yo", t: "", en: T6.tap + 2, tarjeta: true },
-  { de: "otro", t: "¿Trado? ¿Qué es eso? 🤨", en: s(11) },
-  { de: "yo", t: "Pago ahí y la plata queda retenida hasta que me llegue", en: s(11.8) },
-  { de: "otro", t: "Nah… solo transferencia", en: s(12.8) },
+  { de: "otro", t: "¿Trado? ¿Qué es eso? 🤨", en: s(12.3) },
+  { de: "yo", t: "Pago ahí y la plata queda retenida hasta que me llegue", en: s(13.6) },
+  { de: "otro", t: "Nah… solo transferencia", en: s(15.6) },
   { de: "sistema", t: "🚫 Vendedor iPhone te bloqueó", en: T6.bloqueo },
 ];
 
@@ -929,7 +937,7 @@ const Celular6: React.FC = () => {
       ? interpolate(f, [T6.logo, T6.logo + 22], [1.22, 0.92], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 })
       : interpolate(f, [T6.rebobina, T6.rebobina + 14], [0.92, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 });
   // temblores: mensajes que apuran, nervio creciente, y el bloqueo
-  const golpes = [...MSJ5.filter((m) => m.sacude).map((m) => m.en), T6.bloqueo];
+  const golpes = [...MSJ6A.filter((m) => m.sacude).map((m) => m.en), T6.bloqueo];
   const ult = golpes.filter((g) => f >= g).pop();
   const sac = ult !== undefined && f < ult + 8 ? (1 - (f - ult) / 8) * 16 : 0;
   const nervio = tension ? interpolate(f, [60, T6.corte], [0, 4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
@@ -938,21 +946,21 @@ const Celular6: React.FC = () => {
   const PAUSA = 118;
   const v = tension || glitch ? f : rebobinando ? interpolate(f, [T6.rebobina, T6.chat], [T5.corte, PAUSA], { extrapolateRight: "clamp" }) : PAUSA;
   const giro = interpolate(f, [T6.chat + 4, T6.chat + 16], [0, 180], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const boton: "transferir" | "trado" | null = !enChat2 ? (v >= 56 ? "transferir" : null) : f >= T6.tap + 2 ? null : giro >= 90 ? "trado" : "transferir";
+  const boton: "transferir" | "trado" | null = !enChat2 ? (v >= 62 ? "transferir" : null) : f >= T6.tap + 2 ? null : giro >= 90 ? "trado" : "transferir";
   const seg = enChat2 ? (f >= T6.tap ? null : 3) : Math.max(0, 10 - Math.floor(v / 15));
   // el dedo: va a "Transferir", se va con el corte, vuelve a tocar "Pagar con Trado"
   const dedo1 = interpolate(f, [86, T6.corte - 4], [1900, 1300], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 2 });
   const fuera1 = interpolate(f, [T6.negro, T6.negro + 10], [0, 700], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const dedo2 = interpolate(f, [T6.chat + 12, T6.tap, T6.tap + 3, T6.tap + 16], [1900, 1300, 1320, 1950], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const dedo2 = interpolate(f, [T6.tap - 18, T6.tap, T6.tap + 3, T6.tap + 16], [1900, 1300, 1320, 1950], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const muestraDedo1 = f >= 86 && fuera1 < 700 && f < T6.logo;
-  const muestraDedo2 = f >= T6.chat + 12 && f < T6.tap + 16;
+  const muestraDedo2 = f >= T6.tap - 18 && f < T6.tap + 16;
   const pantallaChat = tension || glitch || f >= T6.rebobina;
   return (
     <AbsoluteFill style={{ transform: `translate(${dx}px, ${dy}px) scale(${zoom})`, transformOrigin: "540px 1290px" }}>
       <div style={{ position: "absolute", left: 200, top: 330, width: 680, height: 1140, borderRadius: 84, background: "#0B0E1A", padding: 18,
         boxShadow: tension ? "0 40px 100px rgba(0,0,0,0.7)" : "0 40px 100px rgba(0,0,0,0.55), 0 0 90px rgba(167,139,250,0.45)" }}>
         <div style={{ width: "100%", height: "100%", borderRadius: 66, overflow: "hidden", position: "relative", background: pantallaChat ? "#F3F4F8" : MARCA, color: C.tinta }}>
-          {pantallaChat && <Pantalla6 v={v} mensajes={enChat2 ? MSJ6.map((m) => (m.en < 0 ? m : { ...m, en: m.en - f + PAUSA })) : MSJ5} seg={seg} boton={boton} giro={giro >= 90 ? giro - 180 : giro} bloqueado={f >= T6.bloqueo} />}
+          {pantallaChat && <Pantalla6 v={v} mensajes={enChat2 ? MSJ6.map((m) => (m.en < 0 ? m : { ...m, en: m.en - f + PAUSA })) : MSJ6A} seg={seg} boton={boton} giro={giro >= 90 ? giro - 180 : giro} bloqueado={f >= T6.bloqueo} />}
           {/* apagón entre el corte y Trado */}
           <div style={{ position: "absolute", inset: 0, background: "#000", opacity: interpolate(f, [T6.corte + 4, T6.negro, T6.logo, T6.logo + 8], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
           {f >= T6.logo && f < T6.rebobina && (
@@ -997,7 +1005,7 @@ const Trato2: React.FC = () => {
       {tension && <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 55%, transparent 35%, rgba(229,72,77,${0.18 + 0.32 * latido}) 100%)` }} />}
       <Celular6 />
       {f >= T6.bloqueo + 4 && <AbsoluteFill style={{ background: "rgba(11,14,26,0.7)", opacity: suave(f, T6.bloqueo + 4, 8) }} />}
-      {f < 124 && <div style={{ opacity: interpolate(f, [112, 124], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}><Golpe en={-14} y={150} cada={4} size={92} palabras={[{ t: "¿Le" }, { t: "transfieres?", color: DORADO }, { t: "😬" }]} /></div>}
+      {f < 124 && <div style={{ opacity: interpolate(f, [112, 124], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}><Golpe en={-3} y={150} cada={4} size={92} palabras={[{ t: "¿Le" }, { t: "transfieres?", color: DORADO }, { t: "😬" }]} /></div>}
       <Linea en={T6.rebobina} hasta={T6.bloqueo} y={190} size={60} fondo={DORADO} colorTexto={C.tinta}>Otra vez… pero con Trado 🔒</Linea>
       <Remate en={T6.bloqueo + 6} y={800} texto="SE FUE 👋" size={210} />
       <Linea en={T6.bloqueo + 20} y={190} size={54} fondo={DORADO} colorTexto={C.tinta}>Tus $420.000 siguen contigo 🎁</Linea>
@@ -1008,8 +1016,8 @@ const Trato2: React.FC = () => {
       {/* sonido */}
       <Sequence durationInFrames={T6.corte}><Audio src={staticFile("sfx/musica_tension.wav")} volume={0.55} /></Sequence>
       {Array.from({ length: 10 }, (_, i) => <Sfx key={`t${i}`} nombre="tic" en={i * 15} vol={0.5} />)}
-      {MSJ5.map((m, i) => <Sfx key={`m${i}`} nombre={m.de === "yo" ? "msg_enviado" : "msg_recibido"} en={m.en} vol={0.7} />)}
-      <Sfx nombre="golpe" en={42} vol={0.6} /><Sfx nombre="golpe" en={100} vol={0.7} /><Sfx nombre="pop" en={56} vol={0.5} />
+      {MSJ6A.map((m, i) => <Sfx key={`m${i}`} nombre={m.de === "yo" ? "msg_enviado" : "msg_recibido"} en={m.en} vol={0.7} />)}
+      <Sfx nombre="golpe" en={52} vol={0.6} /><Sfx nombre="golpe" en={106} vol={0.7} /><Sfx nombre="pop" en={62} vol={0.5} />
       <Sfx nombre="whoosh_sube" en={86} vol={0.5} />
       <Sfx nombre="tachon" en={T6.corte} vol={0.9} /><Sfx nombre="golpe" en={T6.corte} vol={1} />
       <Sfx nombre="campanas" en={T6.logo} vol={0.8} /><Sfx nombre="brillo" en={T6.logo + 14} vol={0.6} />
