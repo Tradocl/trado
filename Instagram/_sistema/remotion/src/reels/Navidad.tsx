@@ -837,3 +837,194 @@ export const NavidadTrato: React.FC = () => (
     <Cadena escenas={[[T5.fin, <Trato />], [s(4), <Cierre frase={<>La seguridad es<br />parte del trato 🎄</>} />]]} />
   </AbsoluteFill>
 );
+
+// ================= Anuncio 5b: misma tensión, y la segunda parte sigue en el mismo chat =================
+// Corte → Trado con el eslogan en la pantalla → se rebobina el chat → el botón "Transferir" se da vuelta a
+// "Pagar con Trado" → el vendedor no quiere, te bloquea → "SE FUE". La plata nunca salió.
+
+const T6 = { corte: s(5), negro: s(5.4), logo: s(5.6), rebobina: s(8.4), chat: s(9.1), tap: s(9.8), bloqueo: s(13.6), fin: s(16.3) };
+export const DURACION_TRATO2 = T6.fin + s(4);
+
+type Msj6 = { de: "otro" | "yo" | "sistema"; t: string; en: number; sacude?: boolean; tarjeta?: boolean };
+const MSJ6: Msj6[] = [
+  ...MSJ5.map((m) => ({ ...m, en: m.en - 1000 })), // ya estaban
+  { de: "yo", t: "", en: T6.tap + 2, tarjeta: true },
+  { de: "otro", t: "¿Trado? ¿Qué es eso? 🤨", en: s(11) },
+  { de: "yo", t: "Pago ahí y la plata queda retenida hasta que me llegue", en: s(11.8) },
+  { de: "otro", t: "Nah… solo transferencia", en: s(12.8) },
+  { de: "sistema", t: "🚫 Vendedor iPhone te bloqueó", en: T6.bloqueo },
+];
+
+/** La pantalla del chat dibujada para un cuadro `v` (puede ser un cuadro "virtual" al rebobinar) */
+const Pantalla6: React.FC<{ v: number; mensajes: Msj6[]; seg?: number | null; boton?: "transferir" | "trado" | null; giro?: number; bloqueado?: boolean }> = ({ v, mensajes, seg, boton, giro = 0, bloqueado }) => {
+  const visibles = mensajes.filter((m) => v >= m.en).slice(-5);
+  const late = 1 + 0.05 * Math.sin(v / 2.2);
+  const esTrado = boton === "trado";
+  return (
+    <>
+      <div style={{ display: "flex", justifyContent: "space-between", padding: "22px 46px 0", fontSize: 26, fontWeight: 800 }}><span>23:41</span><span>23 dic 🎄</span></div>
+      <div style={{ margin: "12px 0 0", padding: "14px 28px 18px", display: "flex", alignItems: "center", gap: 18, background: C.blanco, borderBottom: "2px solid #E8EAF2" }}>
+        <div style={{ width: 78, height: 78, borderRadius: "50%", background: bloqueado ? "#F4D3D4" : "#DDE1EC", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42 }}>{bloqueado ? "🚫" : "👤"}</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 32, fontWeight: 800, color: bloqueado ? "#9AA0B4" : C.tinta }}>Vendedor iPhone</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: bloqueado ? ROJO : "#8A8FA3" }}>{bloqueado ? "te bloqueó" : "escribiendo…"}</div>
+        </div>
+        {seg != null && (
+          <div style={{ fontSize: 34, fontWeight: 800, color: C.blanco, background: seg <= 3 ? ROJO : C.naranjo, borderRadius: 999, padding: "8px 18px",
+            transform: `scale(${1 + 0.12 * Math.max(0, 1 - (((v % 15) + 15) % 15) / 6)})` }}>⏳ 0:{String(seg).padStart(2, "0")}</div>
+        )}
+      </div>
+      <div style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
+        {visibles.map((m) => {
+          const k = rebote(v, m.en);
+          if (m.de === "sistema") {
+            return <div key={m.en} style={{ alignSelf: "center", fontSize: 32, fontWeight: 800, color: ROJO, background: "#FDE8E8", borderRadius: 999, padding: "12px 26px", transform: `scale(${k})` }}>{m.t}</div>;
+          }
+          const yo = m.de === "yo";
+          const base: React.CSSProperties = { alignSelf: yo ? "flex-end" : "flex-start", maxWidth: "82%", borderRadius: 30, borderBottomLeftRadius: yo ? 30 : 8, borderBottomRightRadius: yo ? 8 : 30,
+            boxShadow: "0 4px 14px rgba(15,20,36,0.08)", transform: `scale(${0.6 + 0.4 * k})`, transformOrigin: yo ? "right bottom" : "left bottom", opacity: Math.min(1, k * 2) };
+          if (m.tarjeta) {
+            return (
+              <div key={m.en} style={{ ...base, background: C.azul, padding: 12, width: 470 }}>
+                <div style={{ background: C.blanco, borderRadius: 22, overflow: "hidden" }}>
+                  <div style={{ background: MARCA, padding: "14px 22px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <img src={staticFile("logos/trado blanco.svg")} style={{ height: 34 }} />
+                    <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: "0.1em", color: "rgba(255,255,255,0.85)" }}>SALA PROTEGIDA</span>
+                  </div>
+                  <div style={{ padding: "14px 22px 18px", color: C.tinta }}>
+                    <div style={{ fontSize: 26, fontWeight: 700, color: "#5B6075" }}>iPhone 14 · regalo 🎁</div>
+                    <div style={{ fontSize: 50, fontWeight: 800, letterSpacing: "-0.03em" }}>$420.000</div>
+                    <div style={{ marginTop: 6, fontSize: 26, fontWeight: 800, color: C.azul }}>🔒 Te pago por aquí</div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          return <div key={m.en} style={{ ...base, fontSize: 36, fontWeight: 700, lineHeight: 1.22, padding: "18px 24px", background: yo ? C.azul : C.blanco, color: yo ? C.blanco : C.tinta }}>{m.t}</div>;
+        })}
+      </div>
+      {boton && (
+        <div style={{ position: "absolute", left: 30, right: 30, bottom: 44, height: 124, perspective: 900 }}>
+          <div style={{ width: "100%", height: "100%", borderRadius: 34, background: esTrado ? MARCA : `linear-gradient(135deg, ${C.naranjo}, ${ROJO})`, color: C.blanco,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 18, fontSize: 46, fontWeight: 800,
+            boxShadow: esTrado ? `0 0 0 ${8 + 8 * Math.sin(v / 3)}px rgba(124,58,237,0.3)` : `0 0 0 ${8 + 8 * Math.sin(v / 2.2)}px rgba(229,72,77,0.25)`,
+            transform: `rotateX(${giro}deg) scale(${esTrado ? 1 + 0.03 * Math.sin(v / 4) : late})` }}>
+            {esTrado ? <>Pagar con <img src={staticFile("logos/trado blanco.svg")} style={{ height: 46 }} /> 🔒</> : "Transferir $420.000"}
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+const Celular6: React.FC = () => {
+  const f = useCurrentFrame();
+  const tension = f < T6.corte;
+  const glitch = f >= T6.corte && f < T6.negro;
+  const rebobinando = f >= T6.rebobina && f < T6.chat;
+  const enChat2 = f >= T6.chat;
+  const zoom = f < T6.negro
+    ? interpolate(f, [0, T6.corte], [1, 1.22], { extrapolateRight: "clamp", easing: (t) => t * t })
+    : f < T6.rebobina
+      ? interpolate(f, [T6.logo, T6.logo + 22], [1.22, 0.92], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 })
+      : interpolate(f, [T6.rebobina, T6.rebobina + 14], [0.92, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 3 });
+  // temblores: mensajes que apuran, nervio creciente, y el bloqueo
+  const golpes = [...MSJ5.filter((m) => m.sacude).map((m) => m.en), T6.bloqueo];
+  const ult = golpes.filter((g) => f >= g).pop();
+  const sac = ult !== undefined && f < ult + 8 ? (1 - (f - ult) / 8) * 16 : 0;
+  const nervio = tension ? interpolate(f, [60, T6.corte], [0, 4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const dx = sac * Math.sin(f * 3.3) + nervio * Math.sin(f * 1.7), dy = sac * Math.cos(f * 2.6) + nervio * Math.cos(f * 2.1);
+  // cuadro "virtual" del chat: en vivo durante la tensión, hacia atrás al rebobinar, congelado justo antes del dedo
+  const PAUSA = 118;
+  const v = tension || glitch ? f : rebobinando ? interpolate(f, [T6.rebobina, T6.chat], [T5.corte, PAUSA], { extrapolateRight: "clamp" }) : PAUSA;
+  const giro = interpolate(f, [T6.chat + 4, T6.chat + 16], [0, 180], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const boton: "transferir" | "trado" | null = !enChat2 ? (v >= 56 ? "transferir" : null) : f >= T6.tap + 2 ? null : giro >= 90 ? "trado" : "transferir";
+  const seg = enChat2 ? (f >= T6.tap ? null : 3) : Math.max(0, 10 - Math.floor(v / 15));
+  // el dedo: va a "Transferir", se va con el corte, vuelve a tocar "Pagar con Trado"
+  const dedo1 = interpolate(f, [86, T6.corte - 4], [1900, 1300], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - (1 - t) ** 2 });
+  const fuera1 = interpolate(f, [T6.negro, T6.negro + 10], [0, 700], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const dedo2 = interpolate(f, [T6.chat + 12, T6.tap, T6.tap + 3, T6.tap + 16], [1900, 1300, 1320, 1950], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const muestraDedo1 = f >= 86 && fuera1 < 700 && f < T6.logo;
+  const muestraDedo2 = f >= T6.chat + 12 && f < T6.tap + 16;
+  const pantallaChat = tension || glitch || f >= T6.rebobina;
+  return (
+    <AbsoluteFill style={{ transform: `translate(${dx}px, ${dy}px) scale(${zoom})`, transformOrigin: "540px 1290px" }}>
+      <div style={{ position: "absolute", left: 200, top: 330, width: 680, height: 1140, borderRadius: 84, background: "#0B0E1A", padding: 18,
+        boxShadow: tension ? "0 40px 100px rgba(0,0,0,0.7)" : "0 40px 100px rgba(0,0,0,0.55), 0 0 90px rgba(167,139,250,0.45)" }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 66, overflow: "hidden", position: "relative", background: pantallaChat ? "#F3F4F8" : MARCA, color: C.tinta }}>
+          {pantallaChat && <Pantalla6 v={v} mensajes={enChat2 ? MSJ6.map((m) => (m.en < 0 ? m : { ...m, en: m.en - f + PAUSA })) : MSJ5} seg={seg} boton={boton} giro={giro >= 90 ? giro - 180 : giro} bloqueado={f >= T6.bloqueo} />}
+          {/* apagón entre el corte y Trado */}
+          <div style={{ position: "absolute", inset: 0, background: "#000", opacity: interpolate(f, [T6.corte + 4, T6.negro, T6.logo, T6.logo + 8], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
+          {f >= T6.logo && f < T6.rebobina && (
+            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 46, color: C.blanco }}>
+              <img src={staticFile("logos/trado blanco.svg")} style={{ width: 420, transform: `scale(${rebote(f, T6.logo)})` }} />
+              <div style={{ textAlign: "center", fontSize: 76, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.035em", padding: "0 40px" }}>
+                {["La", "seguridad", "es", "parte", "del", "trato."].map((p, i) => {
+                  const t = T6.logo + 14 + i * 5;
+                  if (f < t) return null;
+                  const k = rebote(f, t);
+                  return <span key={p} style={{ display: "inline-block", margin: "0 0.12em", color: p === "trato." || p === "seguridad" ? DORADO : C.blanco, transform: `scale(${1 + 0.9 * (1 - k)})`, opacity: Math.min(1, k * 2) }}>{p}</span>;
+                })}
+              </div>
+            </div>
+          )}
+          {/* barrido de rebobinado */}
+          {rebobinando && (
+            <div style={{ position: "absolute", inset: 0, background: "rgba(15,20,36,0.35)" }}>
+              {Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: "absolute", left: ((i * 137 - f * 70) % 900) - 150, top: i * 80, width: 260 + (i % 3) * 90, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.55)" }} />)}
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 200, transform: `scale(${rebote(f, T6.rebobina)})` }}>⏪</div>
+            </div>
+          )}
+          {/* bloqueo: la pantalla se apaga un poco */}
+          {f >= T6.bloqueo && <div style={{ position: "absolute", inset: 0, background: "rgba(15,20,36,0.55)", opacity: suave(f, T6.bloqueo + 6, 8) }} />}
+          {glitch && <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(0deg, rgba(229,72,77,0.35) 0 8px, transparent 8px 18px)`, transform: `translateX(${Math.sin(f * 5) * 20}px)` }} />}
+        </div>
+      </div>
+      {muestraDedo1 && <div style={{ position: "absolute", left: 470, top: dedo1 + fuera1, fontSize: 210, transform: "rotate(-8deg)", filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.5))" }}>👆</div>}
+      {muestraDedo2 && <div style={{ position: "absolute", left: 470, top: dedo2, fontSize: 210, transform: "rotate(-8deg)", filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.5))" }}>👆</div>}
+    </AbsoluteFill>
+  );
+};
+
+const Trato2: React.FC = () => {
+  const f = useCurrentFrame();
+  const tension = f < T6.negro;
+  const latido = Math.max(0, Math.sin((f / (f < 90 ? 15 : 10)) * Math.PI)) ** 6;
+  return (
+    <AbsoluteFill style={{ background: tension ? "#0B0E1A" : FONDO, fontFamily: FUENTE, color: C.blanco, overflow: "hidden" }}>
+      {!tension && <><Bokeh /><Nieve /></>}
+      {f >= T6.logo && f < T6.rebobina + 10 && <div style={{ opacity: interpolate(f, [T6.rebobina, T6.rebobina + 10], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}><Rayos en={T6.logo} x={540} y={900} r={620} /></div>}
+      {tension && <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 55%, transparent 35%, rgba(229,72,77,${0.18 + 0.32 * latido}) 100%)` }} />}
+      <Celular6 />
+      {f >= T6.bloqueo + 4 && <AbsoluteFill style={{ background: "rgba(11,14,26,0.7)", opacity: suave(f, T6.bloqueo + 4, 8) }} />}
+      {f < 124 && <div style={{ opacity: interpolate(f, [112, 124], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}><Golpe en={-14} y={150} cada={4} size={92} palabras={[{ t: "¿Le" }, { t: "transfieres?", color: DORADO }, { t: "😬" }]} /></div>}
+      <Linea en={T6.rebobina} hasta={T6.bloqueo} y={190} size={60} fondo={DORADO} colorTexto={C.tinta}>Otra vez… pero con Trado 🔒</Linea>
+      <Remate en={T6.bloqueo + 6} y={800} texto="SE FUE 👋" size={210} />
+      <Linea en={T6.bloqueo + 20} y={190} size={54} fondo={DORADO} colorTexto={C.tinta}>Tus $420.000 siguen contigo 🎁</Linea>
+      <Confeti en={T6.bloqueo + 6} x={540} y={900} n={80} semilla="trato2" />
+      <Destello en={T6.corte} fuerza={0.7} />
+      <Destello en={T6.logo} fuerza={0.4} />
+      <Destello en={T6.bloqueo + 6} fuerza={0.35} />
+      {/* sonido */}
+      <Sequence durationInFrames={T6.corte}><Audio src={staticFile("sfx/musica_tension.wav")} volume={0.55} /></Sequence>
+      {Array.from({ length: 10 }, (_, i) => <Sfx key={`t${i}`} nombre="tic" en={i * 15} vol={0.5} />)}
+      {MSJ5.map((m, i) => <Sfx key={`m${i}`} nombre={m.de === "yo" ? "msg_enviado" : "msg_recibido"} en={m.en} vol={0.7} />)}
+      <Sfx nombre="golpe" en={42} vol={0.6} /><Sfx nombre="golpe" en={100} vol={0.7} /><Sfx nombre="pop" en={56} vol={0.5} />
+      <Sfx nombre="whoosh_sube" en={86} vol={0.5} />
+      <Sfx nombre="tachon" en={T6.corte} vol={0.9} /><Sfx nombre="golpe" en={T6.corte} vol={1} />
+      <Sfx nombre="campanas" en={T6.logo} vol={0.8} /><Sfx nombre="brillo" en={T6.logo + 14} vol={0.6} />
+      <Sfx nombre="whoosh_baja" en={T6.rebobina} vol={0.8} />
+      <Sfx nombre="whoosh_sube" en={T6.chat + 4} vol={0.6} /><Sfx nombre="pop_agudo" en={T6.chat + 16} vol={0.6} />
+      <Sfx nombre="pop" en={T6.tap} vol={0.7} />
+      {MSJ6.filter((m) => m.en > 0).map((m, i) => <Sfx key={`n${i}`} nombre={m.de === "sistema" ? "fracaso" : m.de === "yo" ? "msg_enviado" : "msg_recibido"} en={m.en} vol={0.7} />)}
+      <Sfx nombre="golpe" en={T6.bloqueo + 6} vol={1} /><Sfx nombre="brillo" en={T6.bloqueo + 20} vol={0.6} />
+    </AbsoluteFill>
+  );
+};
+
+export const NavidadTrato2: React.FC = () => (
+  <AbsoluteFill style={{ background: "#0B0E1A" }}>
+    <Sequence from={T6.logo}><Audio src={staticFile("sfx/musica_navidad.wav")} volume={0.8} /></Sequence>
+    <Cadena escenas={[[T6.fin, <Trato2 />], [s(4), <Cierre frase={<>La seguridad es<br />parte del trato 🎄</>} />]]} />
+  </AbsoluteFill>
+);

@@ -1,8 +1,8 @@
 # Anuncios de Navidad 2026
 
-Cinco reels de ~18–27 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
+Seis reels de ~18–27 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
 Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadInstagram`,
-`NavidadSegundaMano`, `NavidadVendedores`, `NavidadEntradas` y `NavidadTrato`); la música sale de `scripts/recursos/navidad.py`.
+`NavidadSegundaMano`, `NavidadVendedores`, `NavidadEntradas`, `NavidadTrato` y `NavidadTrato2`); la música sale de `scripts/recursos/navidad.py`.
 
 Botón del anuncio en los cuatro: **Registrarte** →
 https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026&utm_content=<nombre-del-video>
@@ -78,6 +78,20 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 > La seguridad es parte del trato. Regístrate gratis en trado.cl 🎄
 
 **Título:** La seguridad es parte del trato
+
+
+---
+
+## 5b · NavidadTrato2.mp4 — la misma tensión, y la segunda parte sigue en el mismo chat
+
+Los mismos 5 s de tensión y el corte con Trado y el eslogan. Después se rebobina el chat, el botón «Transferir»
+se da vuelta a «Pagar con Trado», el vendedor no quiere ("solo transferencia"), te bloquea → «SE FUE 👋» y
+«Tus $420.000 siguen contigo». Mismo público y título que el 5.
+
+**Texto principal**
+> "Transfiéreme YA o se lo vendo a otro" 😬 ¿Le transfieres?
+> Rebobina y paga con Trado: la plata queda retenida hasta que te llegue. Si el vendedor no acepta, ya sabes por qué.
+> La seguridad es parte del trato. Regístrate gratis en trado.cl 🎄
 
 ---
 

@@ -31,5 +31,7 @@ export const Root: React.FC = () => (
       durationInFrames={Navidad.DURACION_ENTRADAS} fps={FPS} width={W} height={H} />
     <Composition id="NavidadTrato" component={Navidad.NavidadTrato}
       durationInFrames={Navidad.DURACION_TRATO} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadTrato2" component={Navidad.NavidadTrato2}
+      durationInFrames={Navidad.DURACION_TRATO2} fps={FPS} width={W} height={H} />
   </>
 );
