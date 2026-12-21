@@ -1,8 +1,8 @@
 # Anuncios de Navidad 2026
 
-Cuatro reels de ~20–27 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
+Cinco reels de ~18–27 s (1080 × 1920, con música navideña propia), uno por público. Se arman con
 Remotion: `Instagram/_sistema/remotion/src/reels/Navidad.tsx` (composiciones `NavidadInstagram`,
-`NavidadSegundaMano`, `NavidadVendedores` y `NavidadEntradas`); la música sale de `scripts/recursos/navidad.py`.
+`NavidadSegundaMano`, `NavidadVendedores`, `NavidadEntradas` y `NavidadTrato`); la música sale de `scripts/recursos/navidad.py`.
 
 Botón del anuncio en los cuatro: **Registrarte** →
 https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=navidad2026&utm_content=<nombre-del-video>
@@ -61,6 +61,23 @@ Ubicación: siempre **Chile completo, Santiago incluido**. Usar «Opciones de au
 > Regístrate gratis en trado.cl 🎤🎄
 
 **Título:** Regala entradas sin quedarte afuera
+
+
+---
+
+## 5 · NavidadTrato.mp4 — campaña general: «La seguridad es parte del trato»
+
+5 s de tensión comprando un celular para regalo (el vendedor apura, cuenta regresiva, el dedo va a
+"Transferir"), corte, y en la misma pantalla aparece Trado con el eslogan; después la sala protegida.
+
+**Público:** 18–45 años. Chile completo. Amplio o con intereses de compras en línea, Marketplace, iPhone, tecnología.
+
+**Texto principal**
+> "Transfiéreme YA o se lo vendo a otro" 😬 ¿Le transfieres?
+> Con Trado pagas, pero la plata queda retenida: recibes, revisas, y recién ahí se le libera al vendedor.
+> La seguridad es parte del trato. Regístrate gratis en trado.cl 🎄
+
+**Título:** La seguridad es parte del trato
 
 ---
 
