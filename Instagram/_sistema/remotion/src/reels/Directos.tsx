@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { C, DEGRADADO, FUENTE, rebote, s, suave } from "../marca";
-import { Destello, Rayos, Sfx } from "../piezas/efectos";
+import { Confeti, Destello, Rayos, Sfx } from "../piezas/efectos";
 
 // Dos anuncios que parten con una toma realista generada con IA (public/material/directos, no va al repo):
 //   AbrelaPrimero   vendedor apurado con la caja sellada → se congela → pagas con Trado, abres, ladrillo, reportas
@@ -434,5 +434,137 @@ export const CansadoDelMetro2: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Audio src={staticFile("sfx/pista_metro.wav")} volume={(f) => interpolate(f, [375, 395], [0.95, 0.72], limite)} />
     <Cadena escenas={[[B2[0], <B2Gancho />], [B2[1], <B2Molestias />], [B2[2], <B2Espera />], [B2[3], <B2Giro />], [B2[4], <B2Pasos />], [B2[5], <Cierre frase={<>Compra y vende<br />sin miedo a la estafa</>} />]]} />
+  </AbsoluteFill>
+);
+
+// --- B3: el problema dicho directo y la historia completa (problema → miedo → 3 pasos → cómo termina)
+// Habla quien vende. En la sala los dos ven "Pago retenido en Trado" (Transaction.tsx), por eso lo sabe antes de juntarse.
+const B3 = [120, 180, 75, 315, 105, 105];
+export const DURACION_METRO3 = suma(B3);
+const B3Gancho: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Sequence durationInFrames={20}><Plano v="metro_limpio" desde={2.2} x={540} y={900} z={1.05} cy={1000} dur={20} /></Sequence>
+    <Sequence from={20} durationInFrames={40}><Plano v="metro_limpio" desde={2.6} x={540} y={900} z={1.6} cy={1100} dur={40} /></Sequence>
+    <Sequence from={60} durationInFrames={60}><Plano v="metro_limpio" desde={0.9} x={540} y={900} z={1.15} cy={1080} dur={60} vel={1.6} /></Sequence>
+    <Sombra />
+    <Titular y={225} size={116} lineas={[{ t: "¿Cansado de" }, { t: "juntarte en" }]} />
+    <Titular y={468} size={156} en={20} lineas={[{ t: "el metro", oro: true }]} />
+    <Titular y={640} size={88} en={60} lineas={[{ t: "para vender algo?" }]} />
+    <Destello en={20} fuerza={0.45} />
+    <Recreada />
+  </AbsoluteFill>
+);
+const PORQUES = [
+  { a: "Vas con miedo", b: "a que te estafen", e: "😰", desde: 3, y: 900, z: 1.5 },
+  { a: "No quieres andar", b: "con efectivo", e: "💵", desde: 0.4, y: 1330, z: 1.5 },
+];
+const B3Miedos: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      {PORQUES.map((m, i) => {
+        const k = rebote(f, i * 60);
+        return (
+          <React.Fragment key={i}>
+            <Sequence from={i * 60} durationInFrames={60}><Plano v="metro_limpio" desde={m.desde} x={540} y={m.y} z={m.z} cy={960} dur={60} filtro="grayscale(0.6) brightness(0.42)" /></Sequence>
+            {f >= i * 60 && f < i * 60 + 60 && <div style={{ position: "absolute", left: 0, right: 0, top: 440, textAlign: "center", fontSize: 280, lineHeight: 1, transform: `scale(${k}) rotate(${(1 - k) * -40 + 6 * Math.sin(f * 0.8)}deg)` }}>{m.e}</div>}
+            <Titular y={790} size={122} en={i * 60} cada={5} hasta={i * 60 + 60} lineas={[{ t: m.a }, { t: m.b, oro: true }]} />
+          </React.Fragment>
+        );
+      })}
+      <Sequence from={120}><Plano v="metro_limpio" desde={4.2} x={540} y={930} z={1.75} cy={1260} dur={60} vel={0.35} filtro="grayscale(0.8) brightness(0.7)" /></Sequence>
+      {f >= 120 && <Sombra />}
+      <Titular y={240} size={122} en={124} lineas={[{ t: "Y no sabes" }, { t: "quién va a llegar", oro: true }]} />
+      {f >= 136 && <div style={{ position: "absolute", left: 100, top: 550, transformOrigin: "0 100%", transform: `scale(${rebote(f, 136)})`, background: C.blanco, color: C.tinta, borderRadius: "44px 44px 44px 10px", padding: "26px 42px", fontFamily: FUENTE, fontWeight: 700, fontSize: 68, letterSpacing: "-0.02em", whiteSpace: "nowrap", boxShadow: "0 20px 50px rgba(0,0,0,0.5)" }}>Al final va mi primo 😅</div>}
+      <Sfx nombre="msg_recibido" en={136} vol={1} />
+      <Destello en={0} fuerza={0.35} /><Destello en={60} fuerza={0.35} />
+    </AbsoluteFill>
+  );
+};
+const B3Giro: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <Marca>
+      <Rayos en={0} x={540} y={760} r={760} />
+      <Titular y={500} size={120} en={0} lineas={[{ t: "Hazlo con", oro: true }]} />
+      <Img src={staticFile("logos/trado blanco.svg")} style={{ position: "absolute", left: 220, top: 670, width: 640, transform: `scale(${rebote(f, 6)})` }} />
+      <Titular y={930} size={84} en={22} lineas={[{ t: "y júntate tranquilo" }]} />
+      <Destello en={0} fuerza={0.6} />
+      <Sfx nombre="brillo" en={6} vol={0.7} />
+    </Marca>
+  );
+};
+const Candado: React.FC<{ abierto: boolean }> = ({ abierto }) => (
+  <svg width={130} height={150} viewBox="0 0 130 150" style={{ overflow: "visible" }}>
+    <path d="M33 70 V44 a32 32 0 0 1 64 0 V70" fill="none" stroke={abierto ? C.blanco : C.tinta} strokeWidth={15} strokeLinecap="round" transform={abierto ? "translate(0 -10) rotate(24 97 66)" : undefined} />
+    <rect x="13" y="64" width="104" height="80" rx="18" fill={abierto ? C.blanco : C.tinta} />
+    <circle cx="65" cy="98" r="10" fill={abierto ? C.azul : ORO} /><rect x="60" y="100" width="10" height="24" rx="5" fill={abierto ? C.azul : ORO} />
+  </svg>
+);
+/** Una sola escena: la plata va a la bóveda, se juntan y se entrega, y la plata pasa a quien vende */
+const ETAPAS = [
+  { a: "Antes de juntarte,", b: "la plata ya está retenida", n: "Lo ves en Trado antes de salir" },
+  { a: "Después se juntan", b: "y revisa el producto", n: "Sin efectivo. También sirve por envío" },
+  { a: "Todo bien, confirma", b: "y se libera tu plata", n: "Recién cuando está todo en orden" },
+];
+const E3 = 105;
+const B3Camino: React.FC = () => {
+  const f = useCurrentFrame();
+  const i = Math.min(2, Math.floor(f / E3)), e = ETAPAS[i];
+  const mov = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], limite); return x * x * (3 - 2 * x); };
+  const entra = mov(20, 44), junta = mov(E3 + 8, E3 + 32), entrega = mov(E3 + 44, E3 + 66), sale = mov(2 * E3 + 38, 2 * E3 + 62);
+  const xc = 250 + 130 * junta, xv = 830 - 130 * junta, yP = 1030;
+  const px = (xc + (540 - xc) * entra) + (xv - 540) * sale, py = (yP + (700 - yP) * entra) + (yP - 130 - 700) * sale;
+  const cerrado = f >= 44 && f < 2 * E3 + 38;
+  const persona = (x: number, emoji: string, nombre: string) => (
+    <div style={{ position: "absolute", left: x - 130, top: yP - 20, width: 260, textAlign: "center" }}>
+      <div style={{ width: 210, height: 210, margin: "0 auto", borderRadius: "50%", background: "rgba(255,255,255,0.16)", border: "6px solid rgba(255,255,255,0.55)", fontSize: 136, lineHeight: "200px" }}>{emoji}</div>
+      <div style={{ marginTop: 12, fontSize: 42, fontWeight: 800 }}>{nombre}</div>
+    </div>
+  );
+  return (
+    <Marca>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 222, display: "flex", gap: 20, justifyContent: "center" }}>
+        {[0, 1, 2].map((n) => <div key={n} style={{ width: 76, height: 76, borderRadius: "50%", background: n <= i ? ORO : "rgba(255,255,255,0.18)", color: n <= i ? C.tinta : C.blanco, fontSize: 44, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${n === i ? 0.8 + 0.4 * rebote(f, n * E3) : 1})` }}>{n + 1}</div>)}
+      </div>
+      <Titular key={i} y={324} size={84} en={i * E3} cada={6} lineas={[{ t: e.a }, { t: e.b, oro: true }]} />
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <path d={`M${xc} ${yP} L540 720`} stroke="rgba(255,255,255,0.35)" strokeWidth={8} strokeDasharray="4 22" strokeLinecap="round" />
+        <path d={`M540 720 L${xv} ${yP}`} stroke="rgba(255,255,255,0.35)" strokeWidth={8} strokeDasharray="4 22" strokeLinecap="round" />
+      </svg>
+      <div style={{ position: "absolute", left: 420, top: 570, width: 240, height: 240, borderRadius: "50%", background: cerrado ? ORO : "rgba(255,255,255,0.22)", boxShadow: cerrado ? `0 0 0 ${16 + 8 * Math.sin(f / 5)}px rgba(252,211,77,0.3)` : "none", fontSize: 130, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${cerrado ? 0.8 + 0.2 * rebote(f, 44) : 0.94})` }}><Candado abierto={!cerrado} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 930, textAlign: "center", fontSize: 40, fontWeight: 800, color: ORO, opacity: cerrado ? suave(f, 48) : 0 }}>Retenida en Trado</div>
+      {persona(xc, "🙋", "Compra")}
+      {persona(xv, "🧑", "Tú vendes")}
+      <div style={{ position: "absolute", left: xv + (xc - xv) * entrega - 60 + 78 * (1 - 2 * entrega), top: yP + 80 - 70 * Math.sin(Math.PI * entrega), fontSize: 112, lineHeight: 1 }}>🎮</div>
+      <div style={{ position: "absolute", left: px - 150, top: py + (entra === 1 && sale === 0 ? 110 : 110 * entra * (1 - sale)), width: 300, textAlign: "center", background: C.blanco, color: C.azul, borderRadius: 999, padding: "14px 0", fontSize: 54, fontWeight: 800, letterSpacing: "-0.03em", boxShadow: "0 16px 40px rgba(0,0,0,0.4)" }}>$120.000</div>
+      {f >= 2 * E3 + 18 && <div style={{ position: "absolute", left: xc + 40, top: yP - 60, fontSize: 100, lineHeight: 1, transform: `scale(${rebote(f, 2 * E3 + 18)})` }}>✅</div>}
+      <div key={`n${i}`} style={{ position: "absolute", left: 90, right: 90, top: 1345, textAlign: "center", fontSize: 48, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", opacity: suave(f, i * E3 + 26) }}>{e.n}</div>
+      <Confeti en={2 * E3 + 62} x={xv} y={yP - 40} n={50} />
+      <Sfx nombre="whoosh_sube" en={18} vol={0.5} /><Sfx nombre="candado" en={44} vol={1} />
+      <Sfx nombre="pop" en={E3 + 28} vol={0.7} /><Sfx nombre="caja" en={E3 + 60} vol={0.6} />
+      <Sfx nombre="pop_agudo" en={2 * E3 + 18} vol={0.9} /><Sfx nombre="brillo" en={2 * E3 + 60} vol={0.9} />
+    </Marca>
+  );
+};
+const B3Final: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <Marca>
+      <Titular y={250} size={104} en={0} lineas={[{ t: "¿Cómo termina?" }]} />
+      {[{ e: "🎮", a: "Quien compra,", b: "con lo que quería", en: 14 }, { e: "💰", a: "Tú, con tu plata", b: "y sin andar con miedo", en: 44 }].map((x, i) => (
+        <div key={i} style={{ position: "absolute", left: 90, right: 90, top: 480 + i * 400, height: 340, borderRadius: 60, background: i ? ORO : C.blanco, color: C.tinta, display: "flex", alignItems: "center", gap: 36, padding: "0 48px", boxShadow: "0 30px 70px rgba(0,0,0,0.35)", transform: `translateX(${(1 - rebote(f, x.en)) * (i ? 1100 : -1100)}px)` }}>
+          <div style={{ fontSize: 180, lineHeight: 1 }}>{x.e}</div>
+          <div style={{ fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.1 }}><div style={{ fontSize: 66, whiteSpace: "nowrap" }}>{x.a}</div><div style={{ fontSize: 48, marginTop: 10 }}>{x.b}</div></div>
+        </div>
+      ))}
+      <Sfx nombre="pop" en={14} vol={0.8} /><Sfx nombre="brillo" en={44} vol={0.7} />
+    </Marca>
+  );
+};
+export const CansadoDelMetro3: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Audio src={staticFile("sfx/pista_metro3.wav")} volume={(f) => interpolate(f, [345, 375], [0.95, 0.65], limite)} />
+    <Cadena escenas={[[B3[0], <B3Gancho />], [B3[1], <B3Miedos />], [B3[2], <B3Giro />], [B3[3], <B3Camino />], [B3[4], <B3Final />], [B3[5], <Cierre frase={<>Compra y vende<br />sin miedo a la estafa</>} />]]} />
   </AbsoluteFill>
 );

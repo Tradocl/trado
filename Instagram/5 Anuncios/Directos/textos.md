@@ -26,3 +26,8 @@ cortes al golpe, acercamientos a las caras y música propia desde el primer cuad
 `CansadoDelMetro2` además cambia el mensaje: habla del miedo a la estafa al juntarse y muestra que Trado
 sirve **en persona o por envío**. Título: «Compra y vende sin miedo a la estafa». `CansadoDelMetro` (el
 primero) hace parecer que Trado es solo para envíos: no usarlo.
+
+## CansadoDelMetro3 (30 s): la recomendada del metro
+
+Habla quien vende. Dice el problema directo, los miedos, los 3 pasos con Trado y cómo termina.
+Título: «Vende sin miedo a la estafa». `utm_content=CansadoDelMetro3`.
