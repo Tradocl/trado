@@ -251,3 +251,148 @@ export const CansadoDelMetro: React.FC = () => (
     <Cadena escenas={[[B[0], <BGancho />], [B[1], <BMolestias />], [B[2], <BGiro />], [B[3], <BPasos />], [B[4], <Cierre frase={<>Compra y vende<br />sin juntarte</>} />]]} />
   </AbsoluteFill>
 );
+
+// ================= Versiones 2: inicio con impacto (cortes al golpe, música propia desde el cuadro 0) =================
+// Los cuadros de acá calzan con scripts/recursos/impacto.py: si cambia uno, cambia el otro.
+
+/** Encuadre sobre la toma: deja el punto (x,y) del video en (540,cy), ampliado `z`, con empujón de cámara al entrar */
+const Plano: React.FC<{ v: string; desde: number; x: number; y: number; z: number; cy: number; dur: number; vel?: number; filtro?: string; tiembla?: number }> = ({ v, desde, x, y, z, cy, dur, vel = 1, filtro, tiembla = 0 }) => {
+  const f = useCurrentFrame();
+  const g = Math.max(0, 1 - f / 8), zz = z * (1 + 0.3 * g * g + 0.07 * (f / dur));
+  const m = 24 * g + tiembla;
+  const tx = Math.min(-m, Math.max(1080 - 1080 * zz + m, 540 - x * zz)) + m * Math.sin(f * 2.9);
+  const ty = Math.min(-m, Math.max(1920 - 1920 * zz + m, cy - y * zz)) + m * Math.cos(f * 2.3);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      <OffthreadVideo muted src={toma(v)} trimBefore={s(desde)} playbackRate={vel} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${zz})`, filter: `contrast(1.12) saturate(1.1) blur(${dur > 6 && f > 0 ? g * 6 : 0}px) ${filtro ?? ""}` }} />
+    </AbsoluteFill>
+  );
+};
+const Sombra: React.FC<{ abajo?: boolean }> = ({ abajo }) => (
+  <AbsoluteFill style={{ background: abajo ? "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 35%, rgba(0,0,0,0.75) 72%, rgba(0,0,0,0.6) 100%)" : "linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.4) 36%, transparent 52%, rgba(0,0,0,0.5) 100%)" }} />
+);
+
+// --- A2
+const TA = 168, STOP = 60;
+const A2 = [TA, STOP, s(4.6), s(5.2), s(3.7), s(3.6)];
+export const DURACION_ABRELA2 = suma(A2);
+const RAFAGA = [
+  { desde: 0.7, x: 200, y: 290, z: 2.6, cy: 800 }, { desde: 3.2, x: 880, y: 380, z: 2.2, cy: 800 },
+  { desde: 4.2, x: 330, y: 960, z: 2, cy: 860 }, { desde: 2.2, x: 90, y: 230, z: 3, cy: 800 },
+];
+const A2Tension: React.FC = () => {
+  const f = useCurrentFrame();
+  const pulso = Math.max(0, Math.sin(f / (f < 100 ? 4.6 : 2.9))) ** 3;
+  const btn = rebote(f, 124), acerca = interpolate(f, [130, 166], [0, 1], limite);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Sequence durationInFrames={33}><Plano v="trato_limpio" desde={0.5} x={234} y={290} z={2.1} cy={620} dur={33} /></Sequence>
+      <Sequence from={33} durationInFrames={36}><Plano v="trato_limpio" desde={2.4} x={860} y={370} z={1.9} cy={640} dur={36} /></Sequence>
+      <Sequence from={69} durationInFrames={31}><Plano v="trato_limpio" desde={1.6} x={420} y={1010} z={2} cy={700} dur={31} /></Sequence>
+      {RAFAGA.map((r, i) => <Sequence key={i} from={100 + i * 6} durationInFrames={6}><Plano v="trato_limpio" {...r} dur={6} /></Sequence>)}
+      <Sequence from={124} durationInFrames={44}><Plano v="trato_limpio" desde={3.5} x={480} y={960} z={1.25} cy={760} dur={44} tiembla={6} /></Sequence>
+      <Sombra abajo />
+      <AbsoluteFill style={{ boxShadow: `inset 0 0 ${260 + 160 * pulso}px rgba(190,15,25,${interpolate(f, [0, 60, 168], [0.25, 0.45, 0.85], limite) * (0.5 + 0.5 * pulso)})` }} />
+      <Titular y={1070} size={124} hasta={33} lineas={[{ t: "“Transfiéreme" }, { t: "y es tuyo”", oro: true }]} />
+      <Titular y={1070} size={124} en={33} cada={6} hasta={69} lineas={[{ t: "“Apúrate, que" }, { t: "me tengo que ir”", oro: true }]} />
+      <Titular y={1070} size={124} en={69} cada={6} hasta={100} lineas={[{ t: "“Tranqui, viene" }, { t: "sellada”", oro: true }]} />
+      {f >= 124 && (
+        <div style={{ position: "absolute", left: 110, right: 110, top: 1050, fontFamily: FUENTE, fontWeight: 800, textAlign: "center", transform: `scale(${btn}) translate(${3 * Math.sin(f * 2.7)}px, 0)` }}>
+          <div style={{ fontSize: 150, color: C.blanco, letterSpacing: "-0.04em", lineHeight: 1.1, textShadow: "0 6px 30px #000" }}>$420.000</div>
+          <div style={{ marginTop: 14, background: ROJO, color: C.blanco, borderRadius: 44, padding: "34px 0", fontSize: 68, boxShadow: `0 0 0 ${10 + 14 * pulso}px rgba(229,72,77,0.35)` }}>Transferir</div>
+        </div>
+      )}
+      {f >= 128 && <div style={{ position: "absolute", left: 590, top: 1640 - 250 * acerca + 6 * Math.sin(f * 1.9), fontSize: 210, lineHeight: 1 }}>👆</div>}
+      <Recreada />
+    </AbsoluteFill>
+  );
+};
+const A2Stop: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = f < 10 ? 0 : (Math.max(0, 1 - (f - 10) / 14) + 0.6 * Math.max(0, f < 22 ? 0 : 1 - (f - 22) / 10)) * 30;
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `scale(${1.1 + f * 0.002}) translate(${t * Math.sin(f * 3)}px, ${t * Math.cos(f * 2.3)}px)` }}>
+        <OffthreadVideo muted src={toma("trato_limpio")} trimBefore={s(4.9)} playbackRate={0.03} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `grayscale(1) brightness(${f < 10 ? 0.6 : 0.34})` }} />
+      </AbsoluteFill>
+      <Titular y={620} size={164} en={10} hasta={undefined} lineas={[{ t: "¿Y si no" }]} />
+      <Titular y={800} size={176} en={22} lineas={[{ t: "es un celu?", oro: true }]} />
+      <Destello en={10} fuerza={0.6} />
+      <Sfx nombre="tachon" en={0} vol={0.5} />
+    </AbsoluteFill>
+  );
+};
+export const AbrelaPrimero2: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Audio src={staticFile("sfx/pista_trato.wav")} volume={(f) => interpolate(f, [TA + STOP, TA + STOP + 20], [0.95, 0.72], limite)} />
+    <Cadena escenas={[[A2[0], <A2Tension />], [A2[1], <A2Stop />], [A2[2], <APago />], [A2[3], <ACaja />], [A2[4], <AReporta />], [A2[5], <Cierre frase={<>Primero revisas.<br />Después se libera.</>} />]]} />
+  </AbsoluteFill>
+);
+
+// --- B2
+const B2 = [90, 90, 105, 60, s(7.2), s(3.6)];
+export const DURACION_METRO2 = suma(B2);
+const B2Gancho: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Sequence durationInFrames={15}><Plano v="metro_limpio" desde={2.2} x={540} y={900} z={1.05} cy={960} dur={15} /></Sequence>
+    <Sequence from={15} durationInFrames={30}><Plano v="metro_limpio" desde={2.6} x={540} y={900} z={1.6} cy={1060} dur={30} /></Sequence>
+    <Sequence from={45} durationInFrames={45}><Plano v="metro_limpio" desde={0.9} x={540} y={900} z={1.15} cy={1000} dur={45} vel={1.8} /></Sequence>
+    <Sombra />
+    <Titular y={225} size={116} lineas={[{ t: "¿Cansado de" }, { t: "juntarte en" }]} />
+    <Titular y={468} size={150} en={15} lineas={[{ t: "el metro", oro: true }]} />
+    <Titular y={650} size={68} en={45} lineas={[{ t: "para comprar o vender?" }]} />
+    <Destello en={15} fuerza={0.45} />
+    <Recreada />
+  </AbsoluteFill>
+);
+const B2Molestias: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      {MOLESTIAS.slice(0, 2).map((m, i) => (
+        <Sequence key={i} from={i * 45} durationInFrames={45}>
+          <Plano v="metro_limpio" desde={i ? 3 : 0.3} x={540} y={i ? 1330 : 900} z={i ? 1.7 : 1.4} cy={960} dur={45} vel={1.6} filtro="grayscale(0.6) brightness(0.45)" />
+        </Sequence>
+      ))}
+      {MOLESTIAS.slice(0, 2).map((m, i) => {
+        const k = rebote(f, i * 45);
+        return f >= i * 45 && f < i * 45 + 45 && (
+          <React.Fragment key={i}>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 440, textAlign: "center", fontSize: 280, lineHeight: 1, transform: `scale(${k}) rotate(${(1 - k) * -40 + 7 * Math.sin(f * 0.9)}deg)` }}>{m.e}</div>
+            <Titular y={790} size={160} en={i * 45} cada={5} lineas={[{ t: m.a }, { t: m.b, oro: true }]} />
+          </React.Fragment>
+        );
+      })}
+      <Destello en={0} fuerza={0.4} /><Destello en={45} fuerza={0.4} />
+    </AbsoluteFill>
+  );
+};
+/** La espera: corre el reloj, llegan excusas y al final no viene */
+const EXCUSAS = [{ en: 4, t: "Voy llegando 🙌" }, { en: 26, t: "5 min y estoy" }, { en: 48, t: "Ya casi, espérame" }, { en: 72, t: "Al final no puedo ir 😅" }];
+const B2Espera: React.FC = () => {
+  const f = useCurrentFrame();
+  const min = Math.round(interpolate(f, [0, 70], [0, 47], limite)), fin = f >= 72;
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      <Sequence durationInFrames={72}><Plano v="metro_limpio" desde={0.2} x={540} y={900} z={1.1} cy={1180} dur={72} vel={2} filtro="brightness(0.7)" /></Sequence>
+      <Sequence from={72}><Plano v="metro_limpio" desde={4.2} x={540} y={930} z={1.75} cy={1240} dur={60} vel={0.4} filtro="grayscale(0.8) brightness(0.7)" /></Sequence>
+      <Sombra />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 225, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, fontSize: 210, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: fin ? ORO : C.blanco, textShadow: "0 6px 40px #000", transform: `scale(${1 + 0.03 * Math.max(0, Math.sin(f * 0.84))})` }}>18:{String(min).padStart(2, "0")}</div>
+      {EXCUSAS.map((e, i) => {
+        const k = rebote(f, e.en), ult = i === 3;
+        if (f < e.en || (fin && !ult)) return null;
+        return (
+          <div key={i} style={{ position: "absolute", left: 100, top: ult ? 500 : 480 + i * 138, transformOrigin: "0 100%", transform: `scale(${k})`, background: C.blanco, color: C.tinta, borderRadius: "44px 44px 44px 10px", padding: "26px 42px", fontFamily: FUENTE, fontWeight: 700, fontSize: ult ? 72 : 56, letterSpacing: "-0.02em", whiteSpace: "nowrap", boxShadow: "0 20px 50px rgba(0,0,0,0.5)" }}>{e.t}</div>
+        );
+      })}
+      {EXCUSAS.map((e, i) => <Sfx key={i} nombre="msg_recibido" en={e.en} vol={1} />)}
+      <Sfx nombre="grillos" en={84} vol={0.8} />
+    </AbsoluteFill>
+  );
+};
+export const CansadoDelMetro2: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Audio src={staticFile("sfx/pista_metro.wav")} volume={(f) => interpolate(f, [330, 350], [0.95, 0.72], limite)} />
+    <Cadena escenas={[[B2[0], <B2Gancho />], [B2[1], <B2Molestias />], [B2[2], <B2Espera />], [B2[3], <BGiro />], [B2[4], <BPasos />], [B2[5], <Cierre frase={<>Compra y vende<br />sin juntarte</>} />]]} />
+  </AbsoluteFill>
+);

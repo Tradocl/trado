@@ -16,3 +16,9 @@ Ubicación: **Chile completo, Santiago incluido**, sin Advantage+ audiencia.
 | CansadoDelMetro | 20 s | ¿Cansado de juntarte en el metro? | Compra y vende sin juntarte |
 
 El texto de cada publicación está en su `-caption.txt`.
+
+## Versiones 2: inicio con más impacto (las recomendadas)
+
+`AbrelaPrimero2` (25 s) y `CansadoDelMetro2` (22 s). Mismo mensaje, texto y título; cambia el inicio:
+cortes al golpe, acercamientos a las caras y música propia desde el primer cuadro, hecha con
+`scripts/recursos/impacto.py`. En `utm_content` va el nombre con el 2.

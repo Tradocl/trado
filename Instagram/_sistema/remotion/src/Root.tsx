@@ -38,5 +38,9 @@ export const Root: React.FC = () => (
       durationInFrames={Directos.DURACION_ABRELA} fps={FPS} width={W} height={H} />
     <Composition id="CansadoDelMetro" component={Directos.CansadoDelMetro}
       durationInFrames={Directos.DURACION_METRO} fps={FPS} width={W} height={H} />
+    <Composition id="AbrelaPrimero2" component={Directos.AbrelaPrimero2}
+      durationInFrames={Directos.DURACION_ABRELA2} fps={FPS} width={W} height={H} />
+    <Composition id="CansadoDelMetro2" component={Directos.CansadoDelMetro2}
+      durationInFrames={Directos.DURACION_METRO2} fps={FPS} width={W} height={H} />
   </>
 );
