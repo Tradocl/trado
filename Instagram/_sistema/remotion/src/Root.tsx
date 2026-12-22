@@ -7,6 +7,7 @@ import * as EnPersona from "./reels/EnPersona";
 import * as EtmDia1 from "./reels/EtmDia1";
 import * as Detective1 from "./reels/Detective1";
 import * as Navidad from "./reels/Navidad";
+import * as Directos from "./reels/Directos";
 
 loadFont({ family: FUENTE, url: staticFile("fuentes/PlusJakartaSans.ttf"), weight: "200 800" });
 
@@ -33,5 +34,9 @@ export const Root: React.FC = () => (
       durationInFrames={Navidad.DURACION_TRATO} fps={FPS} width={W} height={H} />
     <Composition id="NavidadTrato2" component={Navidad.NavidadTrato2}
       durationInFrames={Navidad.DURACION_TRATO2} fps={FPS} width={W} height={H} />
+    <Composition id="AbrelaPrimero" component={Directos.AbrelaPrimero}
+      durationInFrames={Directos.DURACION_ABRELA} fps={FPS} width={W} height={H} />
+    <Composition id="CansadoDelMetro" component={Directos.CansadoDelMetro}
+      durationInFrames={Directos.DURACION_METRO} fps={FPS} width={W} height={H} />
   </>
 );

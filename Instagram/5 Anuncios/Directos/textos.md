@@ -1,0 +1,18 @@
+# Anuncios directos (diciembre 2026)
+
+Dos reels de 1080 × 1920, sin Navidad, para usar todo el año. Código:
+`Instagram/_sistema/remotion/src/reels/Directos.tsx` (`AbrelaPrimero` y `CansadoDelMetro`).
+Las dos escenas realistas están hechas con IA y llevan el aviso «Escena recreada». Los clips
+originales van en `public/material/directos/`, que no se sube a GitHub.
+
+Botón: **Registrarte** →
+https://trado.cl/auth?tab=register&utm_source=meta&utm_campaign=directos&utm_content=<nombre-del-video>
+
+Ubicación: **Chile completo, Santiago incluido**, sin Advantage+ audiencia.
+
+| Video | Dura | Gancho | Título del anuncio |
+|---|---|---|---|
+| AbrelaPrimero | 23 s | «Transfiéreme y es tuyo» | Revisa antes de que se libere tu plata |
+| CansadoDelMetro | 20 s | ¿Cansado de juntarte en el metro? | Compra y vende sin juntarte |
+
+El texto de cada publicación está en su `-caption.txt`.
