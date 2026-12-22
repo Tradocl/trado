@@ -330,7 +330,9 @@ export const AbrelaPrimero2: React.FC = () => (
 );
 
 // --- B2
-const B2 = [90, 90, 105, 60, s(7.2), s(3.6)];
+// El mensaje es el miedo a la estafa al juntarse; Trado sirve en persona o por envío (producto_persona / producto_envio)
+const B2 = [90, 90, 150, 60, s(7.2), s(3.6)];
+const MIEDOS = [{ e: "💵", a: "Andar con", b: "efectivo", z: 160 }, { e: "💸", a: "Que la transferencia", b: "sea falsa", z: 100 }];
 export const DURACION_METRO2 = suma(B2);
 const B2Gancho: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
@@ -338,9 +340,9 @@ const B2Gancho: React.FC = () => (
     <Sequence from={15} durationInFrames={30}><Plano v="metro_limpio" desde={2.6} x={540} y={900} z={1.6} cy={1060} dur={30} /></Sequence>
     <Sequence from={45} durationInFrames={45}><Plano v="metro_limpio" desde={0.9} x={540} y={900} z={1.15} cy={1000} dur={45} vel={1.8} /></Sequence>
     <Sombra />
-    <Titular y={225} size={116} lineas={[{ t: "¿Cansado de" }, { t: "juntarte en" }]} />
-    <Titular y={468} size={150} en={15} lineas={[{ t: "el metro", oro: true }]} />
-    <Titular y={650} size={68} en={45} lineas={[{ t: "para comprar o vender?" }]} />
+    <Titular y={225} size={102} lineas={[{ t: "¿Cansado de" }, { t: "juntarte con miedo" }]} />
+    <Titular y={448} size={150} en={15} lineas={[{ t: "en el metro?", oro: true }]} />
+    <Titular y={634} size={64} en={45} lineas={[{ t: "Para comprar o para vender" }]} />
     <Destello en={15} fuerza={0.45} />
     <Recreada />
   </AbsoluteFill>
@@ -349,17 +351,17 @@ const B2Molestias: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-      {MOLESTIAS.slice(0, 2).map((m, i) => (
+      {MIEDOS.map((m, i) => (
         <Sequence key={i} from={i * 45} durationInFrames={45}>
           <Plano v="metro_limpio" desde={i ? 3 : 0.3} x={540} y={i ? 1330 : 900} z={i ? 1.7 : 1.4} cy={960} dur={45} vel={1.6} filtro="grayscale(0.6) brightness(0.45)" />
         </Sequence>
       ))}
-      {MOLESTIAS.slice(0, 2).map((m, i) => {
+      {MIEDOS.map((m, i) => {
         const k = rebote(f, i * 45);
         return f >= i * 45 && f < i * 45 + 45 && (
           <React.Fragment key={i}>
             <div style={{ position: "absolute", left: 0, right: 0, top: 440, textAlign: "center", fontSize: 280, lineHeight: 1, transform: `scale(${k}) rotate(${(1 - k) * -40 + 7 * Math.sin(f * 0.9)}deg)` }}>{m.e}</div>
-            <Titular y={790} size={160} en={i * 45} cada={5} lineas={[{ t: m.a }, { t: m.b, oro: true }]} />
+            <Titular y={790} size={m.z} en={i * 45} cada={5} lineas={[{ t: m.a }, { t: m.b, oro: true }]} />
           </React.Fragment>
         );
       })}
@@ -367,17 +369,17 @@ const B2Molestias: React.FC = () => {
     </AbsoluteFill>
   );
 };
-/** La espera: corre el reloj, llegan excusas y al final no viene */
-const EXCUSAS = [{ en: 4, t: "Voy llegando 🙌" }, { en: 26, t: "5 min y estoy" }, { en: 48, t: "Ya casi, espérame" }, { en: 72, t: "Al final no puedo ir 😅" }];
+/** La espera: corre el reloj y al final va a llegar otra persona */
+const EXCUSAS = [{ en: 4, t: "Voy llegando 🙌" }, { en: 26, t: "5 min y estoy" }, { en: 48, t: "Ando de polera negra" }, { en: 72, t: "Al final va mi primo 😅" }];
 const B2Espera: React.FC = () => {
   const f = useCurrentFrame();
   const min = Math.round(interpolate(f, [0, 70], [0, 47], limite)), fin = f >= 72;
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <Sequence durationInFrames={72}><Plano v="metro_limpio" desde={0.2} x={540} y={900} z={1.1} cy={1180} dur={72} vel={2} filtro="brightness(0.7)" /></Sequence>
-      <Sequence from={72}><Plano v="metro_limpio" desde={4.2} x={540} y={930} z={1.75} cy={1240} dur={60} vel={0.4} filtro="grayscale(0.8) brightness(0.7)" /></Sequence>
+      <Sequence from={72}><Plano v="metro_limpio" desde={4.2} x={540} y={930} z={1.75} cy={1260} dur={78} vel={0.35} filtro="grayscale(0.8) brightness(0.7)" /></Sequence>
       <Sombra />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 225, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, fontSize: 210, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: fin ? ORO : C.blanco, textShadow: "0 6px 40px #000", transform: `scale(${1 + 0.03 * Math.max(0, Math.sin(f * 0.84))})` }}>18:{String(min).padStart(2, "0")}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 225, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, fontSize: 210, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: C.blanco, textShadow: "0 6px 40px #000", transform: `scale(${1 + 0.03 * Math.max(0, Math.sin(f * 0.84))})` }}>18:{String(min).padStart(2, "0")}</div>
       {EXCUSAS.map((e, i) => {
         const k = rebote(f, e.en), ult = i === 3;
         if (f < e.en || (fin && !ult)) return null;
@@ -386,13 +388,51 @@ const B2Espera: React.FC = () => {
         );
       })}
       {EXCUSAS.map((e, i) => <Sfx key={i} nombre="msg_recibido" en={e.en} vol={1} />)}
-      <Sfx nombre="grillos" en={84} vol={0.8} />
+      <Titular y={660} size={124} en={98} lineas={[{ t: "¿Y quién llega?", oro: true }]} />
     </AbsoluteFill>
+  );
+};
+const B2Giro: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <Marca>
+      <Rayos en={0} x={540} y={760} r={760} />
+      <Titular y={490} size={104} en={0} lineas={[{ t: "Júntate, pero" }, { t: "paga con", oro: true }]} />
+      <Img src={staticFile("logos/trado blanco.svg")} style={{ position: "absolute", left: 240, top: 770, width: 600, transform: `scale(${rebote(f, 8)})` }} />
+      <Destello en={0} fuerza={0.6} />
+      <Sfx nombre="brillo" en={8} vol={0.7} />
+    </Marca>
+  );
+};
+const PASOS2 = [
+  { e: "🔒", t: "Se paga en Trado", d: "La plata queda retenida" },
+  { e: "🤝", t: "Se juntan, o va por envío", d: "Ustedes eligen cómo se entrega" },
+  { e: "✅", t: "Revisas y confirmas", d: "Recién ahí se libera la plata" },
+];
+const B2Pasos: React.FC = () => {
+  const f = useCurrentFrame();
+  const cada = s(1.9), act = Math.min(2, Math.floor(Math.max(0, f - 6) / cada));
+  return (
+    <Marca>
+      <Titular y={240} size={84} en={0} lineas={[{ t: "Sin efectivo encima." }, { t: "Sin pagos falsos.", oro: true }]} />
+      <div style={{ position: "absolute", left: 188, top: 560, width: 10, height: interpolate(f, [6, 6 + 2 * cada + 10], [0, 580], limite), background: ORO, borderRadius: 5 }} />
+      {PASOS2.map((p, i) => {
+        const k = rebote(f, 6 + i * cada), on = i === act;
+        return (
+          <div key={i} style={{ position: "absolute", left: 90, right: 90, top: 480 + i * 300, height: 240, borderRadius: 46, background: C.blanco, color: C.tinta, display: "flex", alignItems: "center", gap: 30, padding: "0 36px",
+            transform: `translateX(${(1 - k) * (i % 2 ? 1000 : -1000)}px) scale(${on ? 1.03 : 0.98})`, boxShadow: on ? `0 0 0 8px ${ORO}, 0 26px 60px rgba(0,0,0,0.4)` : "0 16px 40px rgba(0,0,0,0.25)" }}>
+            <div style={{ fontSize: 112, lineHeight: 1 }}>{p.e}</div>
+            <div><div style={{ fontSize: 54, fontWeight: 800, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>{p.t}</div><div style={{ marginTop: 8, fontSize: 40, fontWeight: 600, lineHeight: 1.2, color: "#4A5068" }}>{p.d}</div></div>
+          </div>
+        );
+      })}
+      <Sfx nombre="candado" en={6} vol={0.8} /><Sfx nombre="pop" en={6 + cada} vol={0.8} /><Sfx nombre="pop_agudo" en={6 + 2 * cada} vol={0.8} />
+    </Marca>
   );
 };
 export const CansadoDelMetro2: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
-    <Audio src={staticFile("sfx/pista_metro.wav")} volume={(f) => interpolate(f, [330, 350], [0.95, 0.72], limite)} />
-    <Cadena escenas={[[B2[0], <B2Gancho />], [B2[1], <B2Molestias />], [B2[2], <B2Espera />], [B2[3], <BGiro />], [B2[4], <BPasos />], [B2[5], <Cierre frase={<>Compra y vende<br />sin juntarte</>} />]]} />
+    <Audio src={staticFile("sfx/pista_metro.wav")} volume={(f) => interpolate(f, [375, 395], [0.95, 0.72], limite)} />
+    <Cadena escenas={[[B2[0], <B2Gancho />], [B2[1], <B2Molestias />], [B2[2], <B2Espera />], [B2[3], <B2Giro />], [B2[4], <B2Pasos />], [B2[5], <Cierre frase={<>Compra y vende<br />sin miedo a la estafa</>} />]]} />
   </AbsoluteFill>
 );

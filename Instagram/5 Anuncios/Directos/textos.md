@@ -19,6 +19,10 @@ El texto de cada publicación está en su `-caption.txt`.
 
 ## Versiones 2: inicio con más impacto (las recomendadas)
 
-`AbrelaPrimero2` (25 s) y `CansadoDelMetro2` (22 s). Mismo mensaje, texto y título; cambia el inicio:
+`AbrelaPrimero2` (25 s) y `CansadoDelMetro2` (24 s). Cambia el inicio:
 cortes al golpe, acercamientos a las caras y música propia desde el primer cuadro, hecha con
 `scripts/recursos/impacto.py`. En `utm_content` va el nombre con el 2.
+
+`CansadoDelMetro2` además cambia el mensaje: habla del miedo a la estafa al juntarse y muestra que Trado
+sirve **en persona o por envío**. Título: «Compra y vende sin miedo a la estafa». `CansadoDelMetro` (el
+primero) hace parecer que Trado es solo para envíos: no usarlo.
